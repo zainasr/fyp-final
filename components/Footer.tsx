@@ -9,12 +9,19 @@ import { useTheme } from '../context/ThemeContext';
 interface FooterProps {
   styles?: FooterStyles;
   basePath?: string;
+  theme?: any;
 }
 
-export default function Footer({ styles = defaultTheme.footer, basePath = '' }: FooterProps) {
-  const { theme } = useTheme();
+export default function Footer({ styles, basePath = '', theme: passedTheme }: FooterProps) {
+  const { theme: contextTheme } = useTheme();
   const [email, setEmail] = useState('');
   const [isSubscribed, setIsSubscribed] = useState(false);
+
+  // Use passed theme or context theme
+  const currentTheme = passedTheme || contextTheme;
+  
+  // Prioritize passed styles, then default
+  const footerStyles = styles || defaultTheme.footer;
 
   const handleNewsletterSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,7 +71,7 @@ export default function Footer({ styles = defaultTheme.footer, basePath = '' }: 
                 WebkitTextFillColor: 'transparent',
                 backgroundClip: 'text',
                 margin: 0
-              }}>{theme.brand.logoText}</h3>
+              }}>{currentTheme.brand?.logoText || 'ShopHub'}</h3>
             </div>
             <p style={{
               color: '#a0aec0',
@@ -72,7 +79,7 @@ export default function Footer({ styles = defaultTheme.footer, basePath = '' }: 
               marginBottom: defaultTheme.sizing.spacing.lg,
               fontSize: defaultTheme.sizing.textSizes.base
             }}>
-              {theme.content.footer.companyDescription}
+              {currentTheme.content?.footer?.companyDescription || 'Your trusted online shopping destination with quality products and exceptional service.'}
             </p>
             
             {/* Contact Info */}
@@ -91,7 +98,7 @@ export default function Footer({ styles = defaultTheme.footer, basePath = '' }: 
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
                   <circle cx="12" cy="10" r="3"/>
                 </svg>
-                <span>{theme.content.footer.contactAddress}</span>
+                <span>{currentTheme.content?.footer?.contactAddress || '123 Main St, City, State 12345'}</span>
               </div>
               <div style={{
                 display: 'flex',
@@ -102,7 +109,7 @@ export default function Footer({ styles = defaultTheme.footer, basePath = '' }: 
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
                 </svg>
-                <span>{theme.content.footer.contactPhone}</span>
+                <span>{currentTheme.content?.footer?.contactPhone || '+1 (555) 123-4567'}</span>
               </div>
               <div style={{
                 display: 'flex',
@@ -114,7 +121,7 @@ export default function Footer({ styles = defaultTheme.footer, basePath = '' }: 
                   <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
                   <polyline points="22,6 12,13 2,6"/>
                 </svg>
-                <span>{theme.content.footer.contactEmail}</span>
+                <span>{currentTheme.content?.footer?.contactEmail || 'contact@shophub.com'}</span>
               </div>
             </div>
           </div>
@@ -126,7 +133,7 @@ export default function Footer({ styles = defaultTheme.footer, basePath = '' }: 
             fontWeight: defaultTheme.sizing.fontWeights.semibold,
               marginBottom: '1.5rem',
               color: '#ffffff'
-            }}>{theme.content.footer.quickLinksTitle}</h4>
+            }}>{currentTheme.content?.footer?.quickLinksTitle || 'Quick Links'}</h4>
             <div style={{
               display: 'flex',
               flexDirection: 'column',
@@ -182,7 +189,7 @@ export default function Footer({ styles = defaultTheme.footer, basePath = '' }: 
             fontWeight: defaultTheme.sizing.fontWeights.semibold,
               marginBottom: '1.5rem',
               color: '#ffffff'
-            }}>{theme.content.footer.customerServiceTitle}</h4>
+            }}>{currentTheme.content?.footer?.customerServiceTitle || 'Customer Service'}</h4>
             <div style={{
               display: 'flex',
               flexDirection: 'column',
@@ -238,14 +245,14 @@ export default function Footer({ styles = defaultTheme.footer, basePath = '' }: 
             fontWeight: defaultTheme.sizing.fontWeights.semibold,
               marginBottom: '1.5rem',
               color: '#ffffff'
-            }}>{theme.content.footer.newsletterTitle}</h4>
+            }}>{currentTheme.content?.footer?.newsletterTitle || 'Stay Updated'}</h4>
             <p style={{
               color: '#a0aec0',
               marginBottom: '1.5rem',
               fontSize: defaultTheme.sizing.textSizes.base,
               lineHeight: '1.6'
             }}>
-              {theme.content.footer.newsletterDescription}
+              {currentTheme.content?.footer?.newsletterDescription || 'Subscribe to our newsletter for the latest updates and exclusive offers.'}
             </p>
             
             {isSubscribed ? (
@@ -312,7 +319,7 @@ export default function Footer({ styles = defaultTheme.footer, basePath = '' }: 
             fontWeight: defaultTheme.sizing.fontWeights.semibold,
                 marginBottom: '1rem',
                 color: '#ffffff'
-              }}>{theme.content.footer.followUsTitle}</h5>
+              }}>{currentTheme.content?.footer?.followUsTitle || 'Follow Us'}</h5>
               <div style={{
                 display: 'flex',
                 gap: '1rem'
@@ -406,7 +413,7 @@ export default function Footer({ styles = defaultTheme.footer, basePath = '' }: 
               margin: 0,
               fontSize: defaultTheme.sizing.textSizes.sm
             }}>
-              © {currentYear} {theme.brand.logoText}. {theme.content.footer.copyrightText}
+              © {currentYear} {currentTheme.brand?.logoText || 'ShopHub'}. {currentTheme.content?.footer?.copyrightText || 'All rights reserved.'}
             </p>
             <div style={{
               display: 'flex',
@@ -453,7 +460,7 @@ export default function Footer({ styles = defaultTheme.footer, basePath = '' }: 
               color: '#a0aec0',
               fontSize: defaultTheme.sizing.textSizes.sm,
               marginRight: '1rem'
-            }}>{theme.content.footer.paymentMethodsText}</span>
+            }}>{currentTheme.content?.footer?.paymentMethodsText || 'We accept:'}</span>
             <div style={{
               display: 'flex',
               gap: '0.75rem',

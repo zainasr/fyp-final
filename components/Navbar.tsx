@@ -11,10 +11,11 @@ import { defaultTheme } from '../config/defaultTheme';
 interface NavbarProps {
   styles?: NavbarStyles;
   basePath?: string;
+  theme?: any;
 }
 
-export default function Navbar({ styles, basePath = '' }: NavbarProps) {
-  const { theme, hasCustomTheme } = useTheme();
+export default function Navbar({ styles, basePath = '', theme: passedTheme }: NavbarProps) {
+  const { theme: contextTheme, hasCustomTheme } = useTheme();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -23,14 +24,17 @@ export default function Navbar({ styles, basePath = '' }: NavbarProps) {
   const totalItems = getTotalItems();
   const router = useRouter();
 
-  // Use custom theme navbar styles if available, otherwise fallback to provided styles or default
-  const navbarStyles = hasCustomTheme && theme.navbar ? {
+  // Use passed theme or context theme
+  const currentTheme = passedTheme || contextTheme;
+  
+  // Prioritize passed styles, then custom theme, then default
+  const navbarStyles = styles || (hasCustomTheme && currentTheme.navbar ? {
     backgroundColor: '#a3d4ff',
     padding: '1rem 2rem',
     fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
     color: '#333333',
     boxShadow: '0 2px 10px rgba(0, 0, 0, 0.1)'
-  } : (styles || defaultTheme.navbar);
+  } : defaultTheme.navbar);
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -106,7 +110,7 @@ export default function Navbar({ styles, basePath = '' }: NavbarProps) {
           <span style={{
             fontSize: defaultTheme.sizing.textSizes.navbarIcon
           }}>🛍️</span>
-          {theme.brand?.logoText || 'ShopHub'}
+          {currentTheme.brand?.logoText || 'ShopHub'}
         </Link>
 
         {/* Desktop Navigation */}

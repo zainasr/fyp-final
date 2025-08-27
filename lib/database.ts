@@ -1,10 +1,11 @@
 import mysql from 'mysql2/promise';
 
 const dbConfig = {
-  host: process.env.DB_HOST || 'localhost',
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'store_builder',
+  host: process.env.DB_HOST || 'mysql-27019c7a-fazi4066745-3368.k.aivencloud.com',
+  port: parseInt(process.env.DB_PORT || '10066'),
+  user: process.env.DB_USER || 'avnadmin',
+  password: process.env.DB_PASSWORD || 'AVNS_9x5Kt6mgjbE0tdIm91F',
+  database: process.env.DB_NAME || 'builder',
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0
@@ -62,9 +63,8 @@ export async function initDatabase() {
     await tempPool.execute(`CREATE DATABASE IF NOT EXISTS ${dbConfig.database}`);
     await tempPool.end();
     
-    // Create tables
-    await createTables();
-    console.log('Database initialized successfully');
+    // Skip table creation to preserve existing data
+    console.log('Database initialized successfully (preserving existing tables)');
   } catch (error) {
     console.error('Database initialization error:', error);
     throw error;
@@ -72,61 +72,66 @@ export async function initDatabase() {
 }
 
 async function createTables() {
-  const tables = [
-    `CREATE TABLE IF NOT EXISTS users (
-      id INT AUTO_INCREMENT PRIMARY KEY,
-      email VARCHAR(255) UNIQUE NOT NULL,
-      password_hash VARCHAR(255) NOT NULL,
-      first_name VARCHAR(100),
-      last_name VARCHAR(100),
-      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-      INDEX idx_email (email)
-    )`,
-    
-    `CREATE TABLE IF NOT EXISTS stores (
-      id INT AUTO_INCREMENT PRIMARY KEY,
-      user_id INT NOT NULL,
-      store_name VARCHAR(255) UNIQUE NOT NULL,
-      display_name VARCHAR(255) NOT NULL,
-      description TEXT,
-      domain VARCHAR(255),
-      is_active BOOLEAN DEFAULT TRUE,
-      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-      INDEX idx_user_id (user_id),
-      INDEX idx_store_name (store_name),
-      INDEX idx_is_active (is_active)
-    )`,
-    
-    `CREATE TABLE IF NOT EXISTS store_themes (
-      id INT AUTO_INCREMENT PRIMARY KEY,
-      store_id INT NOT NULL,
-      theme_data JSON NOT NULL,
-      is_active BOOLEAN DEFAULT TRUE,
-      version INT DEFAULT 1,
-      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-      FOREIGN KEY (store_id) REFERENCES stores(id) ON DELETE CASCADE,
-      INDEX idx_store_id (store_id),
-      INDEX idx_is_active (is_active)
-    )`,
-    
-    `CREATE TABLE IF NOT EXISTS user_sessions (
-      id VARCHAR(255) PRIMARY KEY,
-      user_id INT NOT NULL,
-      expires_at TIMESTAMP NOT NULL,
-      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-      INDEX idx_user_id (user_id),
-      INDEX idx_expires_at (expires_at)
-    )`
-  ];
-  
-  for (const table of tables) {
-    await query(table);
+  // Drop tables in reverse order to handle foreign key constraints
+  try {
+    await query('DROP TABLE IF EXISTS user_sessions');
+    await query('DROP TABLE IF EXISTS store_themes');
+    await query('DROP TABLE IF EXISTS stores');
+    await query('DROP TABLE IF EXISTS users');
+  } catch (error) {
+    // Ignore errors if tables don't exist
   }
+
+  // Create tables in correct order
+  await query(`CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    first_name VARCHAR(100),
+    last_name VARCHAR(100),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_email (email)
+  )`);
+  
+  await query(`CREATE TABLE stores (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    store_name VARCHAR(255) UNIQUE NOT NULL,
+    display_name VARCHAR(255) NOT NULL,
+    description TEXT,
+    domain VARCHAR(255),
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_user_id (user_id),
+    INDEX idx_store_name (store_name),
+    INDEX idx_is_active (is_active)
+  )`);
+  
+  await query(`CREATE TABLE store_themes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    store_id INT NOT NULL,
+    theme_data JSON NOT NULL,
+    is_active BOOLEAN DEFAULT TRUE,
+    version INT DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (store_id) REFERENCES stores(id) ON DELETE CASCADE,
+    INDEX idx_store_id (store_id),
+    INDEX idx_is_active (is_active)
+  )`);
+  
+  await query(`CREATE TABLE user_sessions (
+    id VARCHAR(255) PRIMARY KEY,
+    user_id INT NOT NULL,
+    expires_at TIMESTAMP NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_user_id (user_id),
+    INDEX idx_expires_at (expires_at)
+  )`);
 }
 
 export default { query, queryOne, transaction, initDatabase, getPool };

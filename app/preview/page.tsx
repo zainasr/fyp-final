@@ -1,7 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { getFeaturedProducts } from '../../data/products';
 import { categories } from '../../data/categories';
 import { useTheme } from '../../context/ThemeContext';
@@ -9,10 +10,116 @@ import ProductCard from '../../components/ProductCard';
 import Button from '../../components/Button';
 
 export default function PreviewHome() {
-  const { theme, hasCustomTheme } = useTheme();
+  const { theme, hasCustomTheme, setCustomTheme } = useTheme();
+  const searchParams = useSearchParams();
+  const storeName = searchParams.get('store');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [storeTheme, setStoreTheme] = useState<any>(null);
   const featuredProducts = getFeaturedProducts();
 
-  if (!hasCustomTheme) {
+  useEffect(() => {
+    if (storeName) {
+      fetchStoreTheme(storeName);
+    }
+  }, [storeName]);
+
+  const fetchStoreTheme = async (name: string) => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      const response = await fetch(`/api/stores/by-name/${name}`);
+      
+      if (response.ok) {
+        const data = await response.json();
+        
+        if (data.store.theme_data) {
+          const themeData = JSON.parse(data.store.theme_data);
+          setStoreTheme(themeData);
+          setCustomTheme(themeData);
+        }
+      } else if (response.status === 404) {
+        setError(`Store "${name}" not found`);
+      } else {
+        setError('Failed to load store theme');
+      }
+    } catch (error) {
+      console.error('Error fetching store theme:', error);
+      setError('Network error while loading store theme');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div style={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#f8f9fa'
+      }}>
+        <div style={{
+          textAlign: 'center',
+          color: '#6b7280'
+        }}>
+          <div style={{
+            width: '40px',
+            height: '40px',
+            border: '4px solid #e5e7eb',
+            borderTop: '4px solid #667eea',
+            borderRadius: '50%',
+            animation: 'spin 1s linear infinite',
+            margin: '0 auto 1rem'
+          }}></div>
+          Loading store theme...
+        </div>
+        <style jsx>{`
+          @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+          }
+        `}</style>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div style={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#f8f9fa',
+        fontFamily: 'Inter, sans-serif'
+      }}>
+        <div style={{
+          textAlign: 'center',
+          padding: '2rem',
+          backgroundColor: 'white',
+          borderRadius: '12px',
+          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)'
+        }}>
+          <h1 style={{ fontSize: '2rem', marginBottom: '1rem', color: '#dc3545' }}>Error</h1>
+          <p style={{ color: '#666', marginBottom: '1.5rem' }}>{error}</p>
+          <a href="/create-store" style={{
+            display: 'inline-block',
+            padding: '0.75rem 1.5rem',
+            backgroundColor: '#007bff',
+            color: 'white',
+            textDecoration: 'none',
+            borderRadius: '8px',
+            fontWeight: '600'
+          }}>Create Theme</a>
+        </div>
+      </div>
+    );
+  }
+
+  if (!hasCustomTheme && !storeName) {
     return (
       <div style={{
         minHeight: '100vh',
@@ -30,16 +137,27 @@ export default function PreviewHome() {
           boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)'
         }}>
           <h1 style={{ fontSize: '2rem', marginBottom: '1rem', color: '#333' }}>No Custom Theme Available</h1>
-          <p style={{ color: '#666', marginBottom: '1.5rem' }}>Please create a custom theme first to view the preview.</p>
-          <a href="/create-store" style={{
-            display: 'inline-block',
-            padding: '0.75rem 1.5rem',
-            backgroundColor: '#007bff',
-            color: 'white',
-            textDecoration: 'none',
-            borderRadius: '8px',
-            fontWeight: '600'
-          }}>Create Theme</a>
+          <p style={{ color: '#666', marginBottom: '1.5rem' }}>Please create a custom theme first to view the preview, or specify a store name in the URL.</p>
+          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <a href="/create-store" style={{
+              display: 'inline-block',
+              padding: '0.75rem 1.5rem',
+              backgroundColor: '#007bff',
+              color: 'white',
+              textDecoration: 'none',
+              borderRadius: '8px',
+              fontWeight: '600'
+            }}>Create Theme</a>
+            <a href="/dashboard" style={{
+              display: 'inline-block',
+              padding: '0.75rem 1.5rem',
+              backgroundColor: '#6c757d',
+              color: 'white',
+              textDecoration: 'none',
+              borderRadius: '8px',
+              fontWeight: '600'
+            }}>View Dashboard</a>
+          </div>
         </div>
       </div>
     );
