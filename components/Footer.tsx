@@ -4,12 +4,15 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { FooterStyles } from '../types/styles';
 import { defaultTheme } from '../config/defaultTheme';
+import { useTheme } from '../context/ThemeContext';
 
 interface FooterProps {
   styles?: FooterStyles;
+  basePath?: string;
 }
 
-export default function Footer({ styles = defaultTheme.footer }: FooterProps) {
+export default function Footer({ styles = defaultTheme.footer, basePath = '' }: FooterProps) {
+  const { theme } = useTheme();
   const [email, setEmail] = useState('');
   const [isSubscribed, setIsSubscribed] = useState(false);
 
@@ -61,7 +64,7 @@ export default function Footer({ styles = defaultTheme.footer }: FooterProps) {
                 WebkitTextFillColor: 'transparent',
                 backgroundClip: 'text',
                 margin: 0
-              }}>{defaultTheme.brand.logoText}</h3>
+              }}>{theme.brand.logoText}</h3>
             </div>
             <p style={{
               color: '#a0aec0',
@@ -69,8 +72,7 @@ export default function Footer({ styles = defaultTheme.footer }: FooterProps) {
               marginBottom: defaultTheme.sizing.spacing.lg,
               fontSize: defaultTheme.sizing.textSizes.base
             }}>
-              Your premier destination for quality products and exceptional shopping experiences. 
-              Discover amazing deals and find everything you need in one place.
+              {theme.content.footer.companyDescription}
             </p>
             
             {/* Contact Info */}
@@ -89,7 +91,7 @@ export default function Footer({ styles = defaultTheme.footer }: FooterProps) {
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
                   <circle cx="12" cy="10" r="3"/>
                 </svg>
-                <span>123 Shopping Street, Commerce City, CC 12345</span>
+                <span>{theme.content.footer.contactAddress}</span>
               </div>
               <div style={{
                 display: 'flex',
@@ -100,7 +102,7 @@ export default function Footer({ styles = defaultTheme.footer }: FooterProps) {
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
                 </svg>
-                <span>(555) 123-4567</span>
+                <span>{theme.content.footer.contactPhone}</span>
               </div>
               <div style={{
                 display: 'flex',
@@ -112,7 +114,7 @@ export default function Footer({ styles = defaultTheme.footer }: FooterProps) {
                   <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
                   <polyline points="22,6 12,13 2,6"/>
                 </svg>
-                <span>hello@shophub.com</span>
+                <span>{theme.content.footer.contactEmail}</span>
               </div>
             </div>
           </div>
@@ -124,13 +126,13 @@ export default function Footer({ styles = defaultTheme.footer }: FooterProps) {
             fontWeight: defaultTheme.sizing.fontWeights.semibold,
               marginBottom: '1.5rem',
               color: '#ffffff'
-            }}>Quick Links</h4>
+            }}>{theme.content.footer.quickLinksTitle}</h4>
             <div style={{
               display: 'flex',
               flexDirection: 'column',
               gap: '0.75rem'
             }}>
-              <Link href="/" style={{
+              <Link href={basePath || '/'} style={{
                 color: '#a0aec0',
                 textDecoration: 'none',
                 transition: 'color 0.3s ease',
@@ -138,7 +140,7 @@ export default function Footer({ styles = defaultTheme.footer }: FooterProps) {
               }} className="footer-link">
                 🏠 Home
               </Link>
-              <Link href="/shop" style={{
+              <Link href={`${basePath}/shop`} style={{
                 color: '#a0aec0',
                 textDecoration: 'none',
                 transition: 'color 0.3s ease',
@@ -146,7 +148,7 @@ export default function Footer({ styles = defaultTheme.footer }: FooterProps) {
               }} className="footer-link">
                 🛍️ Shop
               </Link>
-              <Link href="/categories" style={{
+              <Link href={`${basePath}/categories`} style={{
                 color: '#a0aec0',
                 textDecoration: 'none',
                 transition: 'color 0.3s ease',
@@ -154,7 +156,7 @@ export default function Footer({ styles = defaultTheme.footer }: FooterProps) {
               }} className="footer-link">
                 📂 Categories
               </Link>
-              <Link href="/about" style={{
+              <Link href={`${basePath}/about`} style={{
                 color: '#a0aec0',
                 textDecoration: 'none',
                 transition: 'color 0.3s ease',
@@ -162,7 +164,7 @@ export default function Footer({ styles = defaultTheme.footer }: FooterProps) {
               }} className="footer-link">
                 ℹ️ About Us
               </Link>
-              <Link href="/cart" style={{
+              <Link href={`${basePath}/cart`} style={{
                 color: '#a0aec0',
                 textDecoration: 'none',
                 transition: 'color 0.3s ease',
@@ -180,7 +182,7 @@ export default function Footer({ styles = defaultTheme.footer }: FooterProps) {
             fontWeight: defaultTheme.sizing.fontWeights.semibold,
               marginBottom: '1.5rem',
               color: '#ffffff'
-            }}>Customer Service</h4>
+            }}>{theme.content.footer.customerServiceTitle}</h4>
             <div style={{
               display: 'flex',
               flexDirection: 'column',
@@ -236,14 +238,14 @@ export default function Footer({ styles = defaultTheme.footer }: FooterProps) {
             fontWeight: defaultTheme.sizing.fontWeights.semibold,
               marginBottom: '1.5rem',
               color: '#ffffff'
-            }}>Stay Connected</h4>
+            }}>{theme.content.footer.newsletterTitle}</h4>
             <p style={{
               color: '#a0aec0',
               marginBottom: '1.5rem',
               fontSize: defaultTheme.sizing.textSizes.base,
               lineHeight: '1.6'
             }}>
-              Subscribe to our newsletter for exclusive deals, new arrivals, and shopping tips!
+              {theme.content.footer.newsletterDescription}
             </p>
             
             {isSubscribed ? (
@@ -310,7 +312,7 @@ export default function Footer({ styles = defaultTheme.footer }: FooterProps) {
             fontWeight: defaultTheme.sizing.fontWeights.semibold,
                 marginBottom: '1rem',
                 color: '#ffffff'
-              }}>Follow Us</h5>
+              }}>{theme.content.footer.followUsTitle}</h5>
               <div style={{
                 display: 'flex',
                 gap: '1rem'
@@ -404,7 +406,7 @@ export default function Footer({ styles = defaultTheme.footer }: FooterProps) {
               margin: 0,
               fontSize: defaultTheme.sizing.textSizes.sm
             }}>
-              © {currentYear} {defaultTheme.brand.logoText}. All rights reserved. Made with ❤️ for amazing shoppers.
+              © {currentYear} {theme.brand.logoText}. {theme.content.footer.copyrightText}
             </p>
             <div style={{
               display: 'flex',
@@ -451,7 +453,7 @@ export default function Footer({ styles = defaultTheme.footer }: FooterProps) {
               color: '#a0aec0',
               fontSize: defaultTheme.sizing.textSizes.sm,
               marginRight: '1rem'
-            }}>We Accept:</span>
+            }}>{theme.content.footer.paymentMethodsText}</span>
             <div style={{
               display: 'flex',
               gap: '0.75rem',

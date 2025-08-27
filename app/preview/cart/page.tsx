@@ -2,11 +2,45 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { useCart } from '../../context/CartContext';
-import { defaultTheme } from '../../config/defaultTheme';
-import Button from '../../components/Button';
+import { useCart } from '../../../context/CartContext';
+import { useTheme } from '../../../context/ThemeContext';
+import Button from '../../../components/Button';
 
 export default function Cart() {
+  const { theme, hasCustomTheme } = useTheme();
+
+  if (!hasCustomTheme) {
+    return (
+      <div style={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#f8f9fa',
+        fontFamily: 'Inter, sans-serif'
+      }}>
+        <div style={{
+          textAlign: 'center',
+          padding: '2rem',
+          backgroundColor: 'white',
+          borderRadius: '12px',
+          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)'
+        }}>
+          <h1 style={{ fontSize: '2rem', marginBottom: '1rem', color: '#333' }}>No Custom Theme Available</h1>
+          <p style={{ color: '#666', marginBottom: '1.5rem' }}>Please create a custom theme first to view the cart.</p>
+          <a href="/create-store" style={{
+            display: 'inline-block',
+            padding: '0.75rem 1.5rem',
+            backgroundColor: '#007bff',
+            color: 'white',
+            textDecoration: 'none',
+            borderRadius: '8px',
+            fontWeight: '600'
+          }}>Create Theme</a>
+        </div>
+      </div>
+    );
+  }
   const { items, removeFromCart, updateQuantity, clearCart, getTotalPrice, getTotalItems } = useCart();
   
   const totalPrice = getTotalPrice();
@@ -26,46 +60,49 @@ export default function Cart() {
   if (items.length === 0) {
     return (
       <div style={{
-        padding: '4rem 2rem',
-        backgroundColor: '#f8f9fa',
+        padding: theme.pageSection.padding,
+        backgroundColor: theme.pageSection.backgroundColor,
+        background: theme.pageSection.background,
         minHeight: '100vh',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center'
       }}>
         <div style={{
-          backgroundColor: 'white',
-          borderRadius: '16px',
-          padding: '4rem 2rem',
+          backgroundColor: theme.card.backgroundColor,
+          borderRadius: theme.card.borderRadius,
+          padding: theme.card.padding,
           textAlign: 'center',
-          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)',
+          boxShadow: theme.card.boxShadow,
+          border: theme.card.border,
           maxWidth: '500px',
           width: '100%'
         }}>
           <div style={{
-            fontSize: defaultTheme.sizing.textSizes['4xl'],
-            marginBottom: '1.5rem'
+            fontSize: theme.sizing.textSizes['3xl'],
+            marginBottom: theme.sizing.spacing.lg
           }}>
             🛒
           </div>
           <h1 style={{
-            fontSize: defaultTheme.sizing.textSizes['2xl'],
-            fontWeight: defaultTheme.sizing.fontWeights.bold,
-            marginBottom: '1rem',
-            color: '#333'
+            fontSize: theme.sizing.textSizes['2xl'],
+            fontWeight: theme.sizing.fontWeights.bold,
+            marginBottom: theme.sizing.spacing.md,
+            color: theme.typography.color
           }}>
             Your Cart is Empty
           </h1>
           <p style={{
-            color: '#666',
-            marginBottom: '2rem',
-            fontSize: defaultTheme.sizing.textSizes.lg
+            color: theme.categoryCard.descriptionColor,
+            marginBottom: theme.sizing.spacing.xl,
+            fontSize: theme.sizing.textSizes.lg,
+            lineHeight: theme.typography.lineHeight
           }}>
             Looks like you haven't added any items to your cart yet.
           </p>
           <div style={{
             display: 'flex',
-            gap: '1rem',
+            gap: theme.sizing.spacing.md,
             justifyContent: 'center',
             flexWrap: 'wrap'
           }}>
@@ -87,29 +124,30 @@ export default function Cart() {
 
   return (
     <div style={{
-      padding: '2rem',
-      backgroundColor: '#f8f9fa',
+      padding: theme.pageSection.padding,
+      backgroundColor: theme.pageSection.backgroundColor,
+      background: theme.pageSection.background,
       minHeight: '100vh'
     }}>
       <div style={{
-        maxWidth: '1200px',
-        margin: '0 auto'
+        maxWidth: theme.container.maxWidth,
+        margin: theme.container.margin
       }}>
         {/* Page Header */}
         <div style={{
-          marginBottom: '3rem'
+          marginBottom: theme.sizing.spacing['3xl']
         }}>
           <h1 style={{
-            fontSize: 'clamp(2rem, 4vw, 3rem)',
-            fontWeight: defaultTheme.sizing.fontWeights.bold,
-            marginBottom: '0.5rem',
-            color: '#333'
+            fontSize: theme.sizing.textSizes['4xl'],
+            fontWeight: theme.sizing.fontWeights.bold,
+            marginBottom: theme.sizing.spacing.sm,
+            color: theme.typography.color
           }}>
             Shopping Cart
           </h1>
           <p style={{
-            color: '#666',
-            fontSize: defaultTheme.sizing.textSizes.lg
+            color: theme.categoryCard.descriptionColor,
+            fontSize: theme.sizing.textSizes.lg
           }}>
             {totalItems} item{totalItems !== 1 ? 's' : ''} in your cart
           </p>
@@ -118,28 +156,29 @@ export default function Cart() {
         <div style={{
           display: 'grid',
           gridTemplateColumns: '1fr 400px',
-          gap: '2rem',
+          gap: theme.sizing.spacing.xl,
           alignItems: 'start'
         }} className="cart-layout">
           {/* Cart Items */}
           <div style={{
-            backgroundColor: 'white',
-            borderRadius: '12px',
-            padding: '2rem',
-            boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)'
+            backgroundColor: theme.card.backgroundColor,
+            borderRadius: theme.card.borderRadius,
+            padding: theme.card.padding,
+            boxShadow: theme.card.boxShadow,
+            border: theme.card.border
           }}>
             <div style={{
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              marginBottom: '2rem',
-              paddingBottom: '1rem',
-              borderBottom: '1px solid #e9ecef'
+              marginBottom: theme.sizing.spacing.xl,
+              paddingBottom: theme.sizing.spacing.md,
+              borderBottom: `1px solid ${theme.card.border}`
             }}>
               <h2 style={{
-                fontSize: defaultTheme.sizing.textSizes.xl,
-                fontWeight: defaultTheme.sizing.fontWeights.semibold,
-                color: '#333',
+                fontSize: theme.sizing.textSizes.xl,
+                fontWeight: theme.sizing.fontWeights.semibold,
+                color: theme.typography.color,
                 margin: 0
               }}>
                 Cart Items
@@ -149,7 +188,7 @@ export default function Cart() {
                 variant="outline"
                 size="small"
                 styles={{
-                  ...defaultTheme.button,
+                  ...theme.button,
                   backgroundColor: 'transparent',
                   color: '#dc3545',
                   border: '1px solid #dc3545'
@@ -162,28 +201,28 @@ export default function Cart() {
             <div style={{
               display: 'flex',
               flexDirection: 'column',
-              gap: '1.5rem'
+              gap: theme.sizing.spacing.lg
             }}>
               {items.map((item) => (
                 <div key={item.product.id} style={{
                   display: 'flex',
-                  gap: '1rem',
-                  padding: '1rem',
-                  border: '1px solid #e9ecef',
-                  borderRadius: '8px',
-                  backgroundColor: '#f8f9fa'
+                  gap: theme.sizing.spacing.md,
+                  padding: theme.sizing.spacing.lg,
+                  border: theme.card.border,
+                  borderRadius: theme.card.borderRadius,
+                  backgroundColor: theme.pageSection.backgroundColor
                 }}>
                   {/* Product Image */}
                   <div style={{
                     width: '100px',
                     height: '100px',
-                    backgroundColor: '#e9ecef',
-                    borderRadius: '8px',
+                    backgroundColor: theme.pageSection.backgroundColor,
+                    borderRadius: theme.card.borderRadius,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: '#6c757d',
-                    fontSize: defaultTheme.sizing.textSizes.xs,
+                    color: theme.categoryCard.descriptionColor,
+                    fontSize: theme.sizing.textSizes.xs,
                     textAlign: 'center',
                     flexShrink: 0
                   }}>
@@ -199,24 +238,24 @@ export default function Cart() {
                   }}>
                     <div>
                       <h3 style={{
-                        fontSize: defaultTheme.sizing.textSizes.lg,
-                        fontWeight: defaultTheme.sizing.fontWeights.semibold,
-                        marginBottom: '0.5rem',
-                        color: '#333'
+                        fontSize: theme.sizing.textSizes.lg,
+                        fontWeight: theme.sizing.fontWeights.semibold,
+                        marginBottom: theme.sizing.spacing.xs,
+                        color: theme.typography.color
                       }}>
                         {item.product.name}
                       </h3>
                       <p style={{
-                        color: '#666',
-                        fontSize: defaultTheme.sizing.textSizes.sm,
-                        marginBottom: '0.5rem'
+                        color: theme.categoryCard.descriptionColor,
+                        fontSize: theme.sizing.textSizes.sm,
+                        marginBottom: theme.sizing.spacing.xs
                       }}>
                         {item.product.category}
                       </p>
                       <p style={{
-                        fontSize: defaultTheme.sizing.textSizes.lg,
-                        fontWeight: defaultTheme.sizing.fontWeights.bold,
-                        color: '#007bff',
+                        fontSize: theme.sizing.textSizes.lg,
+                        fontWeight: theme.sizing.fontWeights.bold,
+                        color: theme.categoryCard.titleColor,
                         margin: 0
                       }}>
                         ${item.product.price.toFixed(2)}
@@ -233,23 +272,23 @@ export default function Cart() {
                       <div style={{
                         display: 'flex',
                         alignItems: 'center',
-                        gap: '0.5rem'
+                        gap: theme.sizing.spacing.xs
                       }}>
                         <button
                           onClick={() => handleQuantityChange(item.product.id, item.quantity - 1)}
                           style={{
                             width: '32px',
                             height: '32px',
-                            borderRadius: '4px',
-                            border: '1px solid #dee2e6',
-                            backgroundColor: 'white',
-                            color: '#333',
+                            borderRadius: theme.button.borderRadius,
+                            border: theme.button.border,
+                            backgroundColor: theme.button.backgroundColor,
+                            color: theme.button.color,
                             cursor: 'pointer',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            fontSize: defaultTheme.sizing.textSizes.base,
-                            fontWeight: defaultTheme.sizing.fontWeights.bold
+                            fontSize: theme.sizing.textSizes.base,
+                            fontWeight: theme.sizing.fontWeights.bold
                           }}
                         >
                           -
@@ -257,8 +296,9 @@ export default function Cart() {
                         <span style={{
                           minWidth: '40px',
                           textAlign: 'center',
-                          fontSize: defaultTheme.sizing.textSizes.base,
-                          fontWeight: defaultTheme.sizing.fontWeights.semibold
+                          fontSize: theme.sizing.textSizes.base,
+                          fontWeight: theme.sizing.fontWeights.semibold,
+                          color: theme.typography.color
                         }}>
                           {item.quantity}
                         </span>
@@ -267,16 +307,16 @@ export default function Cart() {
                           style={{
                             width: '32px',
                             height: '32px',
-                            borderRadius: '4px',
-                            border: '1px solid #dee2e6',
-                            backgroundColor: 'white',
-                            color: '#333',
+                            borderRadius: theme.button.borderRadius,
+                            border: theme.button.border,
+                            backgroundColor: theme.button.backgroundColor,
+                            color: theme.button.color,
                             cursor: 'pointer',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            fontSize: defaultTheme.sizing.textSizes.base,
-                            fontWeight: defaultTheme.sizing.fontWeights.bold
+                            fontSize: theme.sizing.textSizes.base,
+                            fontWeight: theme.sizing.fontWeights.bold
                           }}
                         >
                           +
@@ -284,14 +324,14 @@ export default function Cart() {
                       </div>
                       
                       <div style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '1rem'
-                      }}>
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: theme.sizing.spacing.md
+                        }}>
                         <span style={{
-                          fontSize: defaultTheme.sizing.textSizes.base,
-                          fontWeight: defaultTheme.sizing.fontWeights.semibold,
-                          color: '#333'
+                          fontSize: theme.sizing.textSizes.base,
+                          fontWeight: theme.sizing.fontWeights.semibold,
+                          color: theme.typography.color
                         }}>
                           Subtotal: ${(item.product.price * item.quantity).toFixed(2)}
                         </span>
@@ -302,8 +342,8 @@ export default function Cart() {
                             border: 'none',
                             color: '#dc3545',
                             cursor: 'pointer',
-                            fontSize: defaultTheme.sizing.textSizes.xl,
-                            padding: '0.25rem'
+                            fontSize: theme.sizing.textSizes.xl,
+                            padding: theme.sizing.spacing.xs
                           }}
                           title="Remove item"
                         >
@@ -319,18 +359,19 @@ export default function Cart() {
           
           {/* Order Summary */}
           <div style={{
-            backgroundColor: 'white',
-            borderRadius: '12px',
-            padding: '2rem',
-            boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)',
+            backgroundColor: theme.card.backgroundColor,
+            borderRadius: theme.card.borderRadius,
+            padding: theme.card.padding,
+            boxShadow: theme.card.boxShadow,
+            border: theme.card.border,
             position: 'sticky',
-            top: '2rem'
+            top: theme.sizing.spacing.xl
           }}>
             <h2 style={{
-              fontSize: defaultTheme.sizing.textSizes.xl,
-              fontWeight: defaultTheme.sizing.fontWeights.semibold,
-              marginBottom: '1.5rem',
-              color: '#333'
+              fontSize: theme.sizing.textSizes.xl,
+              fontWeight: theme.sizing.fontWeights.semibold,
+              marginBottom: theme.sizing.spacing.lg,
+              color: theme.typography.color
             }}>
               Order Summary
             </h2>
@@ -338,16 +379,16 @@ export default function Cart() {
             <div style={{
               display: 'flex',
               flexDirection: 'column',
-              gap: '1rem',
-              marginBottom: '1.5rem'
+              gap: theme.sizing.spacing.md,
+              marginBottom: theme.sizing.spacing.lg
             }}>
               <div style={{
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center'
               }}>
-                <span style={{ color: '#666' }}>Subtotal ({totalItems} items)</span>
-                <span style={{ fontWeight: defaultTheme.sizing.fontWeights.semibold }}>${totalPrice.toFixed(2)}</span>
+                <span style={{ color: theme.categoryCard.descriptionColor }}>Subtotal ({totalItems} items)</span>
+                <span style={{ fontWeight: theme.sizing.fontWeights.semibold }}>${totalPrice.toFixed(2)}</span>
               </div>
               
               <div style={{
@@ -355,8 +396,8 @@ export default function Cart() {
                 justifyContent: 'space-between',
                 alignItems: 'center'
               }}>
-                <span style={{ color: '#666' }}>Shipping</span>
-                <span style={{ fontWeight: defaultTheme.sizing.fontWeights.semibold, color: shipping === 0 ? '#28a745' : '#333' }}>
+                <span style={{ color: theme.categoryCard.descriptionColor }}>Shipping</span>
+                <span style={{ fontWeight: theme.sizing.fontWeights.semibold, color: shipping === 0 ? '#28a745' : theme.typography.color }}>
                   {shipping === 0 ? 'FREE' : `$${shipping.toFixed(2)}`}
                 </span>
               </div>
@@ -366,17 +407,17 @@ export default function Cart() {
                 justifyContent: 'space-between',
                 alignItems: 'center'
               }}>
-                <span style={{ color: '#666' }}>Tax</span>
-                <span style={{ fontWeight: defaultTheme.sizing.fontWeights.semibold }}>${tax.toFixed(2)}</span>
+                <span style={{ color: theme.categoryCard.descriptionColor }}>Tax</span>
+                <span style={{ fontWeight: theme.sizing.fontWeights.semibold }}>${tax.toFixed(2)}</span>
               </div>
               
               {totalPrice < 100 && (
                 <div style={{
-                  padding: '0.75rem',
+                  padding: theme.sizing.spacing.sm,
                   backgroundColor: '#fff3cd',
                   border: '1px solid #ffeaa7',
-                  borderRadius: '6px',
-                  fontSize: defaultTheme.sizing.textSizes.sm,
+                  borderRadius: theme.card.borderRadius,
+                  fontSize: theme.sizing.textSizes.sm,
                   color: '#856404'
                 }}>
                   💡 Add ${(100 - totalPrice).toFixed(2)} more for free shipping!
@@ -385,9 +426,9 @@ export default function Cart() {
             </div>
             
             <div style={{
-              borderTop: '2px solid #e9ecef',
-              paddingTop: '1rem',
-              marginBottom: '2rem'
+              borderTop: `2px solid ${theme.card.border}`,
+              paddingTop: theme.sizing.spacing.md,
+              marginBottom: theme.sizing.spacing.xl
             }}>
               <div style={{
                 display: 'flex',
@@ -395,16 +436,16 @@ export default function Cart() {
                 alignItems: 'center'
               }}>
                 <span style={{
-                  fontSize: defaultTheme.sizing.textSizes.xl,
-                  fontWeight: defaultTheme.sizing.fontWeights.bold,
-                  color: '#333'
+                  fontSize: theme.sizing.textSizes.xl,
+                  fontWeight: theme.sizing.fontWeights.bold,
+                  color: theme.typography.color
                 }}>
                   Total
                 </span>
                 <span style={{
-                  fontSize: defaultTheme.sizing.textSizes.xl,
-                  fontWeight: defaultTheme.sizing.fontWeights.bold,
-                  color: '#007bff'
+                  fontSize: theme.sizing.textSizes.xl,
+                  fontWeight: theme.sizing.fontWeights.bold,
+                  color: theme.categoryCard.titleColor
                 }}>
                   ${finalTotal.toFixed(2)}
                 </span>
@@ -414,7 +455,7 @@ export default function Cart() {
             <div style={{
               display: 'flex',
               flexDirection: 'column',
-              gap: '1rem'
+              gap: theme.sizing.spacing.md
             }}>
               <Button variant="primary" size="large">
                 Proceed to Checkout

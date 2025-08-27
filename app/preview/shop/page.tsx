@@ -1,12 +1,46 @@
 'use client';
 
 import React, { useState } from 'react';
-import { products, getCategories, searchProducts, getProductsByCategory } from '../../data/products';
-import { defaultTheme } from '../../config/defaultTheme';
-import ProductCard from '../../components/ProductCard';
-import Button from '../../components/Button';
+import { products, getCategories, searchProducts, getProductsByCategory } from '../../../data/products';
+import { useTheme } from '../../../context/ThemeContext';
+import ProductCard from '../../../components/ProductCard';
+import Button from '../../../components/Button';
 
 export default function Shop() {
+  const { theme, hasCustomTheme } = useTheme();
+
+  if (!hasCustomTheme) {
+    return (
+      <div style={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#f8f9fa',
+        fontFamily: 'Inter, sans-serif'
+      }}>
+        <div style={{
+          textAlign: 'center',
+          padding: '2rem',
+          backgroundColor: 'white',
+          borderRadius: '12px',
+          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)'
+        }}>
+          <h1 style={{ fontSize: '2rem', marginBottom: '1rem', color: '#333' }}>No Custom Theme Available</h1>
+          <p style={{ color: '#666', marginBottom: '1.5rem' }}>Please create a custom theme first to view the shop.</p>
+          <a href="/create-store" style={{
+            display: 'inline-block',
+            padding: '0.75rem 1.5rem',
+            backgroundColor: '#007bff',
+            color: 'white',
+            textDecoration: 'none',
+            borderRadius: '8px',
+            fontWeight: '600'
+          }}>Create Theme</a>
+        </div>
+      </div>
+    );
+  }
   const [filteredProducts, setFilteredProducts] = useState(products);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -61,32 +95,34 @@ export default function Shop() {
 
   return (
     <div style={{
-      padding: '2rem',
-      backgroundColor: '#f8f9fa',
+      padding: theme.pageSection.padding,
+      backgroundColor: theme.pageSection.backgroundColor,
+      background: theme.pageSection.background,
       minHeight: '100vh'
     }}>
       <div style={{
-        maxWidth: '1200px',
-        margin: '0 auto'
+        maxWidth: theme.container.maxWidth,
+        margin: theme.container.margin
       }}>
         {/* Page Header */}
         <div style={{
           textAlign: 'center',
-          marginBottom: '3rem'
+          marginBottom: theme.sizing.spacing['3xl']
         }}>
           <h1 style={{
-            fontSize: defaultTheme.sizing.textSizes['4xl'],
-            fontWeight: defaultTheme.sizing.fontWeights.bold,
-            marginBottom: '1rem',
-            color: '#333'
+            fontSize: theme.sizing.textSizes['4xl'],
+            fontWeight: theme.sizing.fontWeights.bold,
+            marginBottom: theme.sizing.spacing.md,
+            color: theme.typography.color
           }}>
             Shop All Products
           </h1>
           <p style={{
-            fontSize: defaultTheme.sizing.textSizes.lg,
-            color: '#666',
+            fontSize: theme.sizing.textSizes.lg,
+            color: theme.categoryCard.descriptionColor,
             maxWidth: '600px',
-            margin: '0 auto'
+            margin: '0 auto',
+            lineHeight: theme.typography.lineHeight
           }}>
             Discover our complete collection of quality products across all categories.
           </p>
@@ -94,15 +130,16 @@ export default function Shop() {
         
         {/* Filters and Search */}
         <div style={{
-          backgroundColor: 'white',
-          padding: '2rem',
-          borderRadius: '12px',
-          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)',
-          marginBottom: '3rem'
+          backgroundColor: theme.card.backgroundColor,
+          padding: theme.card.padding,
+          borderRadius: theme.card.borderRadius,
+          boxShadow: theme.card.boxShadow,
+          border: theme.card.border,
+          marginBottom: theme.sizing.spacing['3xl']
         }}>
           {/* Search Bar */}
           <div style={{
-            marginBottom: '2rem'
+            marginBottom: theme.sizing.spacing.xl
           }}>
             <input
               type="text"
@@ -110,7 +147,7 @@ export default function Shop() {
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
               style={{
-                ...defaultTheme.input,
+                ...theme.input,
                 width: '100%',
                 maxWidth: '400px',
                 margin: '0 auto',
@@ -122,7 +159,7 @@ export default function Shop() {
           <div style={{
             display: 'flex',
             flexWrap: 'wrap',
-            gap: '2rem',
+            gap: theme.sizing.spacing.xl,
             alignItems: 'center',
             justifyContent: 'space-between'
           }}>
@@ -130,13 +167,13 @@ export default function Shop() {
             <div style={{
               display: 'flex',
               flexWrap: 'wrap',
-              gap: '0.5rem',
+              gap: theme.sizing.spacing.sm,
               alignItems: 'center'
             }}>
               <span style={{
-                fontWeight: defaultTheme.sizing.fontWeights.semibold,
-                color: '#333',
-                marginRight: '0.5rem'
+                fontWeight: theme.sizing.fontWeights.semibold,
+                color: theme.typography.color,
+                marginRight: theme.sizing.spacing.sm
               }}>
                 Categories:
               </span>
@@ -145,14 +182,14 @@ export default function Shop() {
                   key={category}
                   onClick={() => handleCategoryFilter(category)}
                   style={{
-                    padding: '0.5rem 1rem',
-                    borderRadius: '20px',
-                    border: selectedCategory === category ? '2px solid #007bff' : '2px solid #e9ecef',
-                    backgroundColor: selectedCategory === category ? '#007bff' : 'white',
-                    color: selectedCategory === category ? 'white' : '#333',
+                    padding: theme.button.padding,
+                    borderRadius: theme.button.borderRadius,
+                    border: selectedCategory === category ? `2px solid ${theme.button.backgroundColor}` : `2px solid ${theme.card.border}`,
+                    backgroundColor: selectedCategory === category ? theme.button.backgroundColor : theme.card.backgroundColor,
+                    color: selectedCategory === category ? theme.button.color : theme.typography.color,
                     cursor: 'pointer',
-                    fontSize: defaultTheme.sizing.textSizes.sm,
-                    fontWeight: defaultTheme.sizing.fontWeights.medium,
+                    fontSize: theme.sizing.textSizes.sm,
+                    fontWeight: theme.sizing.fontWeights.medium,
                     transition: 'all 0.3s ease'
                   }}
                 >
@@ -165,11 +202,11 @@ export default function Shop() {
             <div style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '0.5rem'
+              gap: theme.sizing.spacing.sm
             }}>
               <span style={{
-                fontWeight: defaultTheme.sizing.fontWeights.semibold,
-                color: '#333'
+                fontWeight: theme.sizing.fontWeights.semibold,
+                color: theme.typography.color
               }}>
                 Sort by:
               </span>
@@ -178,7 +215,7 @@ export default function Shop() {
                 onChange={(e) => handleSort(e.target.value)}
                 aria-label="Sort products by"
                 style={{
-                  ...defaultTheme.input,
+                  ...theme.input,
                   width: 'auto',
                   minWidth: '150px'
                 }}
@@ -193,12 +230,12 @@ export default function Shop() {
         
         {/* Products Count */}
         <div style={{
-          marginBottom: '2rem',
+          marginBottom: theme.sizing.spacing.xl,
           textAlign: 'center'
         }}>
           <p style={{
-            color: '#666',
-            fontSize: defaultTheme.sizing.textSizes.base
+            color: theme.categoryCard.descriptionColor,
+            fontSize: theme.sizing.textSizes.base
           }}>
             Showing {filteredProducts.length} product{filteredProducts.length !== 1 ? 's' : ''}
             {selectedCategory !== 'All' && ` in ${selectedCategory}`}
@@ -211,8 +248,8 @@ export default function Shop() {
           <div style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-            gap: '2rem',
-            marginBottom: '3rem'
+            gap: theme.sizing.spacing.xl,
+            marginBottom: theme.sizing.spacing['3xl']
           }}>
             {filteredProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
@@ -221,28 +258,29 @@ export default function Shop() {
         ) : (
           <div style={{
             textAlign: 'center',
-            padding: '4rem 2rem',
-            backgroundColor: 'white',
-            borderRadius: '12px',
-            boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)'
+            padding: theme.card.padding,
+            backgroundColor: theme.card.backgroundColor,
+            borderRadius: theme.card.borderRadius,
+            boxShadow: theme.card.boxShadow,
+            border: theme.card.border
           }}>
             <div style={{
-              fontSize: defaultTheme.sizing.textSizes['4xl'],
-              marginBottom: '1rem'
+              fontSize: theme.sizing.textSizes['3xl'],
+              marginBottom: theme.sizing.spacing.md
             }}>
               🔍
             </div>
             <h3 style={{
-              fontSize: defaultTheme.sizing.textSizes.xl,
-              fontWeight: defaultTheme.sizing.fontWeights.semibold,
-              marginBottom: '1rem',
-              color: '#333'
+              fontSize: theme.sizing.textSizes.xl,
+              fontWeight: theme.sizing.fontWeights.semibold,
+              marginBottom: theme.sizing.spacing.md,
+              color: theme.typography.color
             }}>
               No products found
             </h3>
             <p style={{
-              color: '#666',
-              marginBottom: '2rem'
+              color: theme.categoryCard.descriptionColor,
+              marginBottom: theme.sizing.spacing.xl
             }}>
               Try adjusting your search or filter criteria.
             </p>
@@ -262,7 +300,7 @@ export default function Shop() {
         {/* Back to Top */}
         <div style={{
           textAlign: 'center',
-          marginTop: '3rem'
+          marginTop: theme.sizing.spacing['3xl']
         }}>
           <Button
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}

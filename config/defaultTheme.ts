@@ -127,6 +127,19 @@ export const defaultTheme: ThemeConfig = {
       visionText: 'To become the leading e-commerce platform that connects customers with the products they love.',
       valuesTitle: 'Our Values',
       valuesText: 'Quality, integrity, customer satisfaction, and innovation drive everything we do.'
+    },
+    footer: {
+      companyDescription: 'Your premier destination for quality products and exceptional shopping experiences. Discover amazing deals and find everything you need in one place.',
+      contactAddress: '123 Shopping Street, Commerce City, CC 12345',
+      contactPhone: '(555) 123-4567',
+      contactEmail: 'hello@shophub.com',
+      quickLinksTitle: 'Quick Links',
+      customerServiceTitle: 'Customer Service',
+      newsletterTitle: 'Stay Connected',
+      newsletterDescription: 'Subscribe to our newsletter for exclusive deals, new arrivals, and shopping tips!',
+      followUsTitle: 'Follow Us',
+      copyrightText: 'All rights reserved. Made with ❤️ for amazing shoppers.',
+      paymentMethodsText: 'We Accept:'
     }
   },
   navbar: {
@@ -215,6 +228,29 @@ export const defaultTheme: ThemeConfig = {
     backgroundColor: '#ffffff',
     color: '#333333',
     outline: 'none'
+  },
+  
+  pageSection: {
+    backgroundColor: '#f8f9fa',
+    padding: '6rem 2rem',
+    background: 'linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%)'
+  },
+  
+  categoryCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: '20px',
+    padding: '2rem',
+    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.1)',
+    border: '1px solid rgba(255, 255, 255, 0.2)',
+    titleColor: '#1f2937',
+    descriptionColor: '#64748b'
+  },
+  
+  feature: {
+    iconBackgroundColor: '#007bff',
+    iconColor: '#ffffff',
+    titleColor: '#333333',
+    descriptionColor: '#666666'
   }
 };
 
@@ -246,6 +282,23 @@ export const darkTheme: ThemeConfig = {
     backgroundColor: '#1a1a1a',
     color: '#ffffff',
     border: '2px solid #404040'
+  },
+  pageSection: {
+    ...defaultTheme.pageSection,
+    backgroundColor: '#1a1a1a',
+    background: 'linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%)'
+  },
+  categoryCard: {
+    ...defaultTheme.categoryCard,
+    backgroundColor: '#2d2d2d',
+    border: '1px solid #404040',
+    titleColor: '#ffffff',
+    descriptionColor: '#cccccc'
+  },
+  feature: {
+    ...defaultTheme.feature,
+    titleColor: '#ffffff',
+    descriptionColor: '#cccccc'
   }
 };
 
@@ -265,6 +318,17 @@ export const minimalTheme: ThemeConfig = {
   },
   card: {
     ...defaultTheme.card,
+    borderRadius: '4px',
+    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
+    border: '1px solid #e0e0e0'
+  },
+  pageSection: {
+    ...defaultTheme.pageSection,
+    backgroundColor: '#ffffff',
+    background: '#ffffff'
+  },
+  categoryCard: {
+    ...defaultTheme.categoryCard,
     borderRadius: '4px',
     boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
     border: '1px solid #e0e0e0'

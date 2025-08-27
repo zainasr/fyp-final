@@ -4,14 +4,17 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCart } from '../context/CartContext';
+import { useTheme } from '../context/ThemeContext';
 import { NavbarStyles } from '../types/styles';
 import { defaultTheme } from '../config/defaultTheme';
 
 interface NavbarProps {
   styles?: NavbarStyles;
+  basePath?: string;
 }
 
-export default function Navbar({ styles = defaultTheme.navbar }: NavbarProps) {
+export default function Navbar({ styles, basePath = '' }: NavbarProps) {
+  const { theme, hasCustomTheme } = useTheme();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -19,6 +22,15 @@ export default function Navbar({ styles = defaultTheme.navbar }: NavbarProps) {
   const { getTotalItems } = useCart();
   const totalItems = getTotalItems();
   const router = useRouter();
+
+  // Use custom theme navbar styles if available, otherwise fallback to provided styles or default
+  const navbarStyles = hasCustomTheme && theme.navbar ? {
+    backgroundColor: '#a3d4ff',
+    padding: '1rem 2rem',
+    fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
+    color: '#333333',
+    boxShadow: '0 2px 10px rgba(0, 0, 0, 0.1)'
+  } : (styles || defaultTheme.navbar);
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -54,11 +66,11 @@ export default function Navbar({ styles = defaultTheme.navbar }: NavbarProps) {
 
   return (
     <nav style={{
-      backgroundColor: isScrolled ? 'rgba(255, 255, 255, 0.95)' : styles.backgroundColor,
-      padding: isScrolled ? `${defaultTheme.sizing.spacing.sm} 0` : styles.padding,
-      fontFamily: styles.fontFamily,
-      color: styles.color,
-      boxShadow: isScrolled ? '0 4px 20px rgba(0, 0, 0, 0.1)' : styles.boxShadow,
+      backgroundColor: isScrolled ? 'rgba(255, 255, 255, 0.95)' : navbarStyles.backgroundColor,
+      padding: isScrolled ? `${defaultTheme.sizing.spacing.sm} 0` : navbarStyles.padding,
+      fontFamily: navbarStyles.fontFamily,
+      color: navbarStyles.color,
+      boxShadow: isScrolled ? '0 4px 20px rgba(0, 0, 0, 0.1)' : navbarStyles.boxShadow,
       position: 'sticky',
       top: 0,
       zIndex: 1000,
@@ -77,11 +89,11 @@ export default function Navbar({ styles = defaultTheme.navbar }: NavbarProps) {
         padding: `0 ${defaultTheme.sizing.spacing.containerPadding}`
       }}>
         {/* Logo */}
-        <Link href="/" style={{
+        <Link href={basePath || '/'} style={{
           fontSize: defaultTheme.sizing.textSizes.navbarLogo,
           fontWeight: defaultTheme.sizing.fontWeights.extrabold,
           textDecoration: 'none',
-          color: styles.color,
+          color: navbarStyles.color,
           background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
           WebkitBackgroundClip: 'text',
           WebkitTextFillColor: 'transparent',
@@ -94,7 +106,7 @@ export default function Navbar({ styles = defaultTheme.navbar }: NavbarProps) {
           <span style={{
             fontSize: defaultTheme.sizing.textSizes.navbarIcon
           }}>🛍️</span>
-          {defaultTheme.brand?.logoText || 'ShopHub'}
+          {theme.brand?.logoText || 'ShopHub'}
         </Link>
 
         {/* Desktop Navigation */}
@@ -105,36 +117,36 @@ export default function Navbar({ styles = defaultTheme.navbar }: NavbarProps) {
           flex: 1,
           justifyContent: 'center'
         }} className="desktop-nav">
-          <Link href="/" style={{
+          <Link href={basePath || '/'} style={{
             textDecoration: 'none',
-            color: styles.color,
+            color: navbarStyles.color,
             fontSize: defaultTheme.sizing.textSizes.navbarLink,
             fontWeight: defaultTheme.sizing.fontWeights.medium,
             transition: 'color 0.3s ease'
           }} className="nav-link">
             Home
           </Link>
-          <Link href="/categories" style={{
+          <Link href={`${basePath}/categories`} style={{
             textDecoration: 'none',
-            color: styles.color,
+            color: navbarStyles.color,
             fontSize: defaultTheme.sizing.textSizes.navbarLink,
             fontWeight: defaultTheme.sizing.fontWeights.medium,
             transition: 'color 0.3s ease'
           }} className="nav-link">
             Categories
           </Link>
-          <Link href="/shop" style={{
+          <Link href={`${basePath}/shop`} style={{
             textDecoration: 'none',
-            color: styles.color,
+            color: navbarStyles.color,
             fontSize: defaultTheme.sizing.textSizes.navbarLink,
             fontWeight: defaultTheme.sizing.fontWeights.medium,
             transition: 'color 0.3s ease'
           }} className="nav-link">
             Shop
           </Link>
-          <Link href="/about" style={{
+          <Link href={`${basePath}/about`} style={{
             textDecoration: 'none',
-            color: styles.color,
+            color: navbarStyles.color,
             fontSize: defaultTheme.sizing.textSizes.navbarLink,
             fontWeight: defaultTheme.sizing.fontWeights.medium,
             transition: 'color 0.3s ease',
@@ -179,7 +191,7 @@ export default function Navbar({ styles = defaultTheme.navbar }: NavbarProps) {
                     outline: 'none',
                     width: '200px',
                     fontSize: defaultTheme.sizing.textSizes.sm,
-                    color: styles.color
+                    color: navbarStyles.color
                   }}
                 />
                 <button
@@ -208,7 +220,7 @@ export default function Navbar({ styles = defaultTheme.navbar }: NavbarProps) {
                  style={{
                    background: 'none',
                    border: 'none',
-                   color: styles.color,
+                   color: navbarStyles.color,
                    cursor: 'pointer',
                    padding: '0.5rem',
                    borderRadius: '8px',
@@ -227,10 +239,10 @@ export default function Navbar({ styles = defaultTheme.navbar }: NavbarProps) {
           </div>
 
           {/* Cart Icon */}
-          <Link href="/cart" style={{
+          <Link href={`${basePath}/cart`} style={{
             position: 'relative',
             textDecoration: 'none',
-            color: totalItems > 0 ? 'white' : styles.color,
+            color: totalItems > 0 ? 'white' : navbarStyles.color,
             display: 'flex',
             alignItems: 'center',
             padding: '0.5rem',
@@ -273,7 +285,7 @@ export default function Navbar({ styles = defaultTheme.navbar }: NavbarProps) {
             display: 'none',
             background: 'none',
             border: 'none',
-            color: styles.color,
+            color: navbarStyles.color,
             cursor: 'pointer',
             padding: '0.75rem',
             borderRadius: '8px',
@@ -302,7 +314,7 @@ export default function Navbar({ styles = defaultTheme.navbar }: NavbarProps) {
             top: '100%',
             left: 0,
             right: 0,
-            backgroundColor: styles.backgroundColor,
+            backgroundColor: navbarStyles.backgroundColor,
             backdropFilter: 'blur(10px)',
             borderTop: '1px solid rgba(102, 126, 234, 0.2)',
             padding: '1.5rem',
@@ -334,7 +346,7 @@ export default function Navbar({ styles = defaultTheme.navbar }: NavbarProps) {
                   outline: 'none',
                   flex: 1,
                   fontSize: defaultTheme.sizing.textSizes.buttonText,
-                  color: styles.color
+                  color: navbarStyles.color
                 }}
               />
               <button
@@ -357,9 +369,9 @@ export default function Navbar({ styles = defaultTheme.navbar }: NavbarProps) {
               </button>
             </form>
 
-            <Link href="/" style={{
+            <Link href={basePath || '/'} style={{
               textDecoration: 'none',
-              color: styles.color,
+              color: navbarStyles.color,
               fontWeight: defaultTheme.sizing.fontWeights.medium,
               padding: '0.75rem 1rem',
               borderRadius: '8px',
@@ -368,9 +380,9 @@ export default function Navbar({ styles = defaultTheme.navbar }: NavbarProps) {
             }} className="mobile-nav-link" onClick={() => setIsMenuOpen(false)}>
               🏠 Home
             </Link>
-            <Link href="/categories" style={{
+            <Link href={`${basePath}/categories`} style={{
               textDecoration: 'none',
-              color: styles.color,
+              color: navbarStyles.color,
               fontSize: defaultTheme.sizing.textSizes.navbarLink,
               fontWeight: defaultTheme.sizing.fontWeights.medium,
               padding: '0.75rem 1rem',
@@ -380,9 +392,9 @@ export default function Navbar({ styles = defaultTheme.navbar }: NavbarProps) {
             }} className="mobile-nav-link" onClick={() => setIsMenuOpen(false)}>
               📂 Categories
             </Link>
-            <Link href="/shop" style={{
+            <Link href={`${basePath}/shop`} style={{
               textDecoration: 'none',
-              color: styles.color,
+              color: navbarStyles.color,
               fontSize: defaultTheme.sizing.textSizes.navbarLink,
               fontWeight: defaultTheme.sizing.fontWeights.medium,
               padding: '0.75rem 1rem',
@@ -392,9 +404,9 @@ export default function Navbar({ styles = defaultTheme.navbar }: NavbarProps) {
             }} className="mobile-nav-link" onClick={() => setIsMenuOpen(false)}>
               🛍️ Shop
             </Link>
-            <Link href="/about" style={{
+            <Link href={`${basePath}/about`} style={{
               textDecoration: 'none',
-              color: styles.color,
+              color: navbarStyles.color,
               fontSize: defaultTheme.sizing.textSizes.navbarLink,
               fontWeight: defaultTheme.sizing.fontWeights.medium,
               padding: '0.75rem 1rem',
@@ -404,9 +416,9 @@ export default function Navbar({ styles = defaultTheme.navbar }: NavbarProps) {
             }} className="mobile-nav-link" onClick={() => setIsMenuOpen(false)}>
               ℹ️ About
             </Link>
-            <Link href="/cart" style={{
+            <Link href={`${basePath}/cart`} style={{
             textDecoration: 'none',
-            color: totalItems > 0 ? 'white' : styles.color,
+            color: totalItems > 0 ? 'white' : navbarStyles.color,
             fontWeight: defaultTheme.sizing.fontWeights.semibold,
             padding: '0.75rem 1rem',
             borderRadius: '12px',

@@ -4,23 +4,70 @@ import React from 'react';
 import Link from 'next/link';
 import { getFeaturedProducts } from '../data/products';
 import { categories } from '../data/categories';
-import { defaultTheme } from '../config/defaultTheme';
+import { useTheme } from '../context/ThemeContext';
 import ProductCard from '../components/ProductCard';
 import Button from '../components/Button';
 
 export default function Home() {
+  const { theme } = useTheme();
   const featuredProducts = getFeaturedProducts();
 
   return (
     <div>
+      {/* Create Store Banner */}
+      <div style={{
+        backgroundColor: theme.hero.backgroundColor,
+        color: 'white',
+        padding: '0.75rem 0',
+        textAlign: 'center',
+        position: 'relative',
+        zIndex: 10
+      }}>
+        <div style={{
+          maxWidth: theme.container.maxWidth,
+          margin: '0 auto',
+          padding: '0 1rem',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '1rem',
+          flexWrap: 'wrap'
+        }}>
+          <span style={{
+            fontSize: theme.sizing.textSizes.sm,
+            fontWeight: theme.sizing.fontWeights.medium
+          }}>
+            Want to customize your store? Create your own theme and preview it instantly!
+          </span>
+          <Link href="/create-store">
+            <Button variant="outline" size="small" styles={{
+                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                color: 'white',
+                border: '1px solid rgba(255, 255, 255, 0.3)',
+                padding: '0.5rem 1rem',
+                fontSize: theme.sizing.textSizes.xs,
+                fontWeight: theme.sizing.fontWeights.semibold,
+                borderRadius: '20px',
+                transition: 'all 0.3s ease',
+                cursor: 'pointer'
+              }}>
+              🎨 Create Store
+            </Button>
+          </Link>
+        </div>
+      </div>
+
       {/* Hero Section */}
       <section style={{
-        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-        minHeight: defaultTheme.sizing.heights.hero,
+        background: theme.hero.backgroundImage,
+        backgroundColor: theme.hero.backgroundColor,
+        minHeight: theme.hero.minHeight,
         display: 'flex',
         alignItems: 'center',
         position: 'relative',
-        overflow: 'hidden'
+        overflow: 'hidden',
+        padding: theme.hero.padding,
+        color: theme.hero.color
       }}>
         {/* Background Pattern */}
         <div style={{
@@ -34,27 +81,27 @@ export default function Home() {
         }}></div>
         
         <div style={{
-          maxWidth: '1200px',
-          margin: '0 auto',
-          padding: defaultTheme.sizing.spacing.containerPadding,
+          maxWidth: theme.container.maxWidth,
+          margin: theme.container.margin,
+          padding: theme.container.padding,
           display: 'grid',
           gridTemplateColumns: '1fr 1fr',
-          gap: defaultTheme.sizing.spacing['3xl'],
+          gap: theme.sizing.spacing['3xl'],
           alignItems: 'center',
           position: 'relative' as const,
           zIndex: 1
         }} className="hero-grid">
           {/* Left Content */}
           <div style={{
-            color: 'white'
+            color: theme.hero.color
           }}>
             <div style={{
               display: 'inline-block',
               backgroundColor: 'rgba(255, 255, 255, 0.1)',
               padding: '0.5rem 1rem',
               borderRadius: '50px',
-              fontSize: defaultTheme.sizing.textSizes.sm,
-              fontWeight: defaultTheme.sizing.fontWeights.semibold,
+              fontSize: theme.sizing.textSizes.sm,
+              fontWeight: theme.sizing.fontWeights.semibold,
               marginBottom: '2rem',
               backdropFilter: 'blur(10px)'
             }}>
@@ -62,26 +109,26 @@ export default function Home() {
             </div>
             
             <h1 style={{
-              fontSize: defaultTheme.sizing.textSizes.heroTitle,
-              fontWeight: defaultTheme.sizing.fontWeights.extrabold,
+              fontSize: theme.sizing.textSizes.heroTitle,
+              fontWeight: theme.sizing.fontWeights.extrabold,
               lineHeight: '1.1',
-              marginBottom: defaultTheme.sizing.spacing.lg,
+              marginBottom: theme.sizing.spacing.lg,
               background: 'linear-gradient(45deg, #ffffff, #e0e7ff)',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
               backgroundClip: 'text'
             }}>
-              {defaultTheme.content.home.heroTitle}
+              {theme.content.home.heroTitle}
             </h1>
             
             <p style={{
-              fontSize: defaultTheme.sizing.textSizes.heroSubtitle,
+              fontSize: theme.sizing.textSizes.heroSubtitle,
               lineHeight: '1.7',
-              marginBottom: defaultTheme.sizing.spacing['2xl'],
+              marginBottom: theme.sizing.spacing['2xl'],
               opacity: '0.9',
               maxWidth: '500px'
             }}>
-              {defaultTheme.content.home.heroDescription}
+              {theme.content.home.heroDescription}
             </p>
             
             <div style={{
@@ -97,13 +144,13 @@ export default function Home() {
                    display: 'inline-block'
                  }}>
                    <Button variant="primary" size="large" styles={{
-                     ...defaultTheme.button,
+                     ...theme.button,
                      backgroundColor: 'white',
                      color: '#667eea',
                      border: 'none',
                      padding: '1rem 2rem',
-                     fontSize: defaultTheme.sizing.textSizes.lg,
-                fontWeight: defaultTheme.sizing.fontWeights.semibold,
+                     fontSize: theme.sizing.textSizes.lg,
+                fontWeight: theme.sizing.fontWeights.semibold,
                      borderRadius: '50px',
                      transition: 'all 0.3s ease'
                    }}>
@@ -113,18 +160,17 @@ export default function Home() {
                </Link>
               <Link href="/categories">
                  <div style={{
-                   backdropFilter: 'blur(10px)',
                    borderRadius: '50px',
                    display: 'inline-block'
                  }}>
                    <Button variant="outline" size="large" styles={{
-                     ...defaultTheme.button,
+                     ...theme.button,
                      backgroundColor: 'rgba(255, 255, 255, 0.1)',
                      color: 'white',
                      border: '2px solid rgba(255, 255, 255, 0.3)',
                      padding: '1rem 2rem',
-                     fontSize: defaultTheme.sizing.textSizes.lg,
-                fontWeight: defaultTheme.sizing.fontWeights.semibold,
+                     fontSize: theme.sizing.textSizes.lg,
+                fontWeight: theme.sizing.fontWeights.semibold,
                      borderRadius: '50px',
                      transition: 'all 0.3s ease'
                    }}>
@@ -142,47 +188,47 @@ export default function Home() {
             }}>
               <div>
                 <div style={{
-                  fontSize: defaultTheme.sizing.textSizes['2xl'],
-                fontWeight: defaultTheme.sizing.fontWeights.bold,
+                  fontSize: theme.sizing.textSizes['2xl'],
+                fontWeight: theme.sizing.fontWeights.bold,
                   marginBottom: '0.25rem'
                 }}>
-                  {defaultTheme.content.home.statsCustomers}
+                  {theme.content.home.statsCustomers}
                 </div>
                 <div style={{
-                  fontSize: defaultTheme.sizing.textSizes.sm,
+                  fontSize: theme.sizing.textSizes.sm,
                   opacity: '0.8'
                 }}>
-                  {defaultTheme.content.home.statsCustomersLabel}
+                  {theme.content.home.statsCustomersLabel}
                 </div>
               </div>
               <div>
                 <div style={{
-                  fontSize: defaultTheme.sizing.textSizes['2xl'],
-                fontWeight: defaultTheme.sizing.fontWeights.bold,
+                  fontSize: theme.sizing.textSizes['2xl'],
+                fontWeight: theme.sizing.fontWeights.bold,
                   marginBottom: '0.25rem'
                 }}>
-                  {defaultTheme.content.home.statsProducts}
+                  {theme.content.home.statsProducts}
                 </div>
                 <div style={{
-                  fontSize: defaultTheme.sizing.textSizes.sm,
+                  fontSize: theme.sizing.textSizes.sm,
                   opacity: '0.8'
                 }}>
-                  {defaultTheme.content.home.statsProductsLabel}
+                  {theme.content.home.statsProductsLabel}
                 </div>
               </div>
               <div>
                 <div style={{
-                  fontSize: defaultTheme.sizing.textSizes['2xl'],
-                fontWeight: defaultTheme.sizing.fontWeights.bold,
+                  fontSize: theme.sizing.textSizes['2xl'],
+                fontWeight: theme.sizing.fontWeights.bold,
                   marginBottom: '0.25rem'
                 }}>
-                  {defaultTheme.content.home.statsCountries}
+                  {theme.content.home.statsCountries}
                 </div>
                 <div style={{
-                  fontSize: defaultTheme.sizing.textSizes.sm,
+                  fontSize: theme.sizing.textSizes.sm,
                   opacity: '0.8'
                 }}>
-                  {defaultTheme.content.home.statsCountriesLabel}
+                  {theme.content.home.statsCountriesLabel}
                 </div>
               </div>
             </div>
@@ -220,17 +266,17 @@ export default function Home() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: defaultTheme.sizing.textSizes['4xl'],
+                fontSize: theme.sizing.textSizes['4xl'],
                 color: 'white',
-                fontWeight: defaultTheme.sizing.fontWeights.bold,
+                fontWeight: theme.sizing.fontWeights.bold,
                 textAlign: 'center',
                 lineHeight: '1.2'
               }}>
                 🛍️
                 <br />
                 <span style={{
-                  fontSize: defaultTheme.sizing.textSizes.xl,
-                  fontWeight: defaultTheme.sizing.fontWeights.semibold
+                  fontSize: theme.sizing.textSizes.xl,
+                  fontWeight: theme.sizing.fontWeights.semibold
                 }}>
                   Premium
                   <br />
@@ -250,7 +296,7 @@ export default function Home() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: defaultTheme.sizing.textSizes['2xl'],
+                fontSize: theme.sizing.textSizes['2xl'],
                 animation: 'float 3s ease-in-out infinite'
               }}>
                 ⭐
@@ -267,7 +313,7 @@ export default function Home() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: defaultTheme.sizing.textSizes.xl,
+                fontSize: theme.sizing.textSizes.xl,
                 animation: 'float 4s ease-in-out infinite reverse'
               }}>
                 💎
@@ -284,8 +330,8 @@ export default function Home() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: defaultTheme.sizing.textSizes.sm,
-                fontWeight: defaultTheme.sizing.fontWeights.semibold,
+                fontSize: theme.sizing.textSizes.sm,
+                fontWeight: theme.sizing.fontWeights.semibold,
                 color: '#667eea',
                 boxShadow: '0 10px 25px rgba(0, 0, 0, 0.1)',
                 animation: 'float 5s ease-in-out infinite'
@@ -299,22 +345,23 @@ export default function Home() {
 
       {/* Categories Section */}
       <section style={{
-        padding: '6rem 2rem',
-        background: 'linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%)'
+        padding: theme.pageSection.padding,
+        background: theme.pageSection.background,
+        backgroundColor: theme.pageSection.backgroundColor
       }}>
         <div style={{
-          maxWidth: '1200px',
-          margin: '0 auto'
+          maxWidth: theme.container.maxWidth,
+          margin: theme.container.margin
         }}>
           <div style={{
             textAlign: 'center',
-            marginBottom: '4rem'
+            marginBottom: theme.sizing.spacing['3xl']
           }}>
             <h2 style={{
-              fontSize: defaultTheme.sizing.textSizes['4xl'],
-              fontWeight: defaultTheme.sizing.fontWeights.extrabold,
-              marginBottom: '1rem',
-              background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+              fontSize: theme.sizing.textSizes['4xl'],
+              fontWeight: theme.sizing.fontWeights.extrabold,
+              marginBottom: theme.sizing.spacing.md,
+              background: theme.hero.backgroundImage,
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
               backgroundClip: 'text'
@@ -322,11 +369,11 @@ export default function Home() {
               Shop by Category
             </h2>
             <p style={{
-              fontSize: defaultTheme.sizing.textSizes.xl,
-              color: '#64748b',
+              fontSize: theme.sizing.textSizes.xl,
+              color: theme.categoryCard.descriptionColor,
               maxWidth: '600px',
               margin: '0 auto',
-              lineHeight: '1.6'
+              lineHeight: theme.typography.lineHeight
             }}>
               Discover our carefully curated collections designed to meet all your lifestyle needs
             </p>
@@ -352,14 +399,14 @@ export default function Home() {
               return (
               <Link key={category.name} href={`/shop?category=${category.name.toLowerCase()}`}>
                 <div style={{
-                  background: 'white',
-                  borderRadius: '20px',
-                  padding: '2rem',
+                  background: theme.categoryCard.backgroundColor,
+                  borderRadius: theme.categoryCard.borderRadius,
+                  padding: theme.categoryCard.padding,
                   textAlign: 'center',
-                  boxShadow: '0 10px 30px rgba(0, 0, 0, 0.1)',
+                  boxShadow: theme.categoryCard.boxShadow,
                   transition: 'all 0.3s ease',
                   cursor: 'pointer',
-                  border: '1px solid rgba(255, 255, 255, 0.2)',
+                  border: theme.categoryCard.border,
                   position: 'relative',
                   overflow: 'hidden'
                 }} className="category-card">
@@ -395,18 +442,18 @@ export default function Home() {
                   
                   {/* Content */}
                   <h3 style={{
-                    fontSize: defaultTheme.sizing.textSizes.xl,
-                    fontWeight: defaultTheme.sizing.fontWeights.bold,
-                    marginBottom: '0.75rem',
-                    color: '#1f2937'
+                    fontSize: theme.sizing.textSizes.xl,
+                    fontWeight: theme.sizing.fontWeights.bold,
+                    marginBottom: theme.sizing.spacing.sm,
+                    color: theme.categoryCard.titleColor
                   }}>
                     {category.name}
                   </h3>
                   
                   <p style={{
-                    color: '#64748b',
-                    marginBottom: '1rem',
-                    lineHeight: '1.5'
+                    color: theme.categoryCard.descriptionColor,
+                    marginBottom: theme.sizing.spacing.md,
+                    lineHeight: theme.typography.lineHeight
                   }}>
                     {category.description}
                   </p>
@@ -417,8 +464,8 @@ export default function Home() {
                     color: '#667eea',
                     padding: '0.5rem 1rem',
                     borderRadius: '50px',
-                    fontSize: defaultTheme.sizing.textSizes.sm,
-                    fontWeight: defaultTheme.sizing.fontWeights.semibold
+                    fontSize: theme.sizing.textSizes.sm,
+                    fontWeight: theme.sizing.fontWeights.semibold
                   }}>
                     Explore Now
                   </div>
@@ -438,12 +485,12 @@ export default function Home() {
                  display: 'inline-block'
                }}>
                  <Button variant="primary" size="large" styles={{
-                   ...defaultTheme.button,
+                   ...theme.button,
                    backgroundColor: 'transparent',
                    border: 'none',
                    padding: '1rem 2rem',
-                   fontSize: defaultTheme.sizing.textSizes.lg,
-                   fontWeight: defaultTheme.sizing.fontWeights.semibold,
+                   fontSize: theme.sizing.textSizes.lg,
+                   fontWeight: theme.sizing.fontWeights.semibold,
                    borderRadius: '50px',
                    color: 'white'
                  }}>
@@ -457,33 +504,36 @@ export default function Home() {
 
       {/* Featured Products Section */}
       <section style={{
-        padding: '6rem 2rem',
-        backgroundColor: 'white'
+        padding: theme.pageSection.padding,
+        backgroundColor: theme.pageSection.backgroundColor
       }}>
         <div style={{
-          maxWidth: '1200px',
-          margin: '0 auto'
+          maxWidth: theme.container.maxWidth,
+          margin: theme.container.margin
         }}>
           <div style={{
             textAlign: 'center',
             marginBottom: '4rem'
           }}>
             <h2 style={{
-              fontSize: defaultTheme.sizing.textSizes['4xl'],
-              fontWeight: defaultTheme.sizing.fontWeights.extrabold,
-              marginBottom: '1rem',
-              color: '#1f2937'
+              fontSize: theme.sizing.textSizes['4xl'],
+              fontWeight: theme.sizing.fontWeights.extrabold,
+              marginBottom: theme.sizing.spacing.md,
+              background: theme.hero.backgroundImage,
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text'
             }}>
-              {defaultTheme.content.home.featuredTitle}
+              {theme.content.home.featuredTitle}
             </h2>
             <p style={{
-              fontSize: defaultTheme.sizing.textSizes.xl,
-              color: '#64748b',
+              fontSize: theme.sizing.textSizes.xl,
+              color: theme.categoryCard.descriptionColor,
               maxWidth: '600px',
               margin: '0 auto',
-              lineHeight: '1.6'
+              lineHeight: theme.typography.lineHeight
             }}>
-              {defaultTheme.content.home.featuredSubtitle}
+              {theme.content.home.featuredSubtitle}
             </p>
           </div>
           
@@ -501,19 +551,23 @@ export default function Home() {
 
       {/* Features Section */}
       <section style={{
-        padding: '4rem 2rem',
-        backgroundColor: '#f8f9fa'
+        padding: theme.pageSection.padding,
+        background: theme.pageSection.background,
+        backgroundColor: theme.pageSection.backgroundColor
       }}>
         <div style={{
-          maxWidth: '1200px',
-          margin: '0 auto'
+          maxWidth: theme.container.maxWidth,
+          margin: theme.container.margin
         }}>
           <h2 style={{
-            fontSize: defaultTheme.sizing.textSizes['3xl'],
-            fontWeight: defaultTheme.sizing.fontWeights.bold,
+            fontSize: theme.sizing.textSizes['4xl'],
+            fontWeight: theme.sizing.fontWeights.extrabold,
             textAlign: 'center',
-            marginBottom: '3rem',
-            color: '#333'
+            marginBottom: theme.sizing.spacing['3xl'],
+            background: theme.hero.backgroundImage,
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            backgroundClip: 'text'
           }}>
             Why Choose ShopHub?
           </h2>
@@ -525,7 +579,11 @@ export default function Home() {
           }}>
             <div style={{
               textAlign: 'center',
-              padding: '2rem'
+              padding: theme.card.padding,
+              background: theme.card.backgroundColor,
+              borderRadius: theme.card.borderRadius,
+              boxShadow: theme.card.boxShadow,
+              border: theme.card.border
             }}>
               <div style={{
                 width: '60px',
@@ -537,21 +595,21 @@ export default function Home() {
                 justifyContent: 'center',
                 margin: '0 auto 1rem',
                 color: 'white',
-                fontSize: defaultTheme.sizing.textSizes.xl
+                fontSize: theme.sizing.textSizes.xl
               }}>
                 🚚
               </div>
               <h3 style={{
-                fontSize: defaultTheme.sizing.textSizes.xl,
-                fontWeight: defaultTheme.sizing.fontWeights.semibold,
-                marginBottom: '0.5rem',
-                color: '#333'
+                fontSize: theme.sizing.textSizes.xl,
+                fontWeight: theme.sizing.fontWeights.semibold,
+                marginBottom: theme.sizing.spacing.sm,
+                color: theme.feature.titleColor
               }}>
                 Fast Delivery
               </h3>
               <p style={{
-                color: '#666',
-                lineHeight: '1.6'
+                color: theme.feature.descriptionColor,
+                lineHeight: theme.typography.lineHeight
               }}>
                 Quick and reliable shipping to your doorstep with real-time tracking.
               </p>
@@ -571,13 +629,13 @@ export default function Home() {
                 justifyContent: 'center',
                 margin: '0 auto 1rem',
                 color: 'white',
-                fontSize: defaultTheme.sizing.textSizes.xl
+                fontSize: theme.sizing.textSizes.xl
               }}>
                 🛡️
               </div>
               <h3 style={{
-                fontSize: defaultTheme.sizing.textSizes.xl,
-                fontWeight: defaultTheme.sizing.fontWeights.semibold,
+                fontSize: theme.sizing.textSizes.xl,
+                fontWeight: theme.sizing.fontWeights.semibold,
                 marginBottom: '0.5rem',
                 color: '#333'
               }}>
@@ -605,13 +663,13 @@ export default function Home() {
                 justifyContent: 'center',
                 margin: '0 auto 1rem',
                 color: 'white',
-                fontSize: defaultTheme.sizing.textSizes.xl
+                fontSize: theme.sizing.textSizes.xl
               }}>
                 ⭐
               </div>
               <h3 style={{
-                fontSize: defaultTheme.sizing.textSizes.xl,
-                fontWeight: defaultTheme.sizing.fontWeights.semibold,
+                fontSize: theme.sizing.textSizes.xl,
+                fontWeight: theme.sizing.fontWeights.semibold,
                 marginBottom: '0.5rem',
                 color: '#333'
               }}>

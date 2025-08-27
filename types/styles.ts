@@ -198,9 +198,48 @@ export interface AboutContent {
   teamMembers: TeamMember[];
 }
 
+export interface FooterContent {
+  companyDescription: string;
+  contactAddress: string;
+  contactPhone: string;
+  contactEmail: string;
+  quickLinksTitle: string;
+  customerServiceTitle: string;
+  newsletterTitle: string;
+  newsletterDescription: string;
+  followUsTitle: string;
+  copyrightText: string;
+  paymentMethodsText: string;
+}
+
 export interface ContentConfig {
   home: HomeContent;
   about: AboutContent;
+  footer: FooterContent;
+}
+
+// Page section styles
+export interface PageSectionStyles {
+  backgroundColor: string;
+  padding: string;
+  background?: string;
+}
+
+export interface FeatureStyles {
+  iconBackgroundColor: string;
+  iconColor: string;
+  titleColor: string;
+  descriptionColor: string;
+}
+
+export interface CategoryCardStyles {
+  backgroundColor: string;
+  borderRadius: string;
+  padding: string;
+  boxShadow: string;
+  border: string;
+  titleColor: string;
+  descriptionColor: string;
 }
 
 // Main theme configuration interface
@@ -218,6 +257,9 @@ export interface ThemeConfig {
   typography: TypographyStyles;
   form: FormStyles;
   input: InputStyles;
+  pageSection: PageSectionStyles;
+  categoryCard: CategoryCardStyles;
+  feature: FeatureStyles;
 }
 
 // Product interface

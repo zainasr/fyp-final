@@ -2,13 +2,47 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { getCategories, getProductsByCategory } from '../../data/products';
-import { defaultTheme } from '../../config/defaultTheme';
-import ProductCard from '../../components/ProductCard';
-import Button from '../../components/Button';
-import { categories, getCategoryImage } from '../../data/categories';
+import { getCategories, getProductsByCategory } from '../../../data/products';
+import { useTheme } from '../../../context/ThemeContext';
+import ProductCard from '../../../components/ProductCard';
+import Button from '../../../components/Button';
+import { categories, getCategoryImage } from '../../../data/categories';
 
 export default function Categories() {
+  const { theme, hasCustomTheme } = useTheme();
+
+  if (!hasCustomTheme) {
+    return (
+      <div style={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#f8f9fa',
+        fontFamily: 'Inter, sans-serif'
+      }}>
+        <div style={{
+          textAlign: 'center',
+          padding: '2rem',
+          backgroundColor: 'white',
+          borderRadius: '12px',
+          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)'
+        }}>
+          <h1 style={{ fontSize: '2rem', marginBottom: '1rem', color: '#333' }}>No Custom Theme Available</h1>
+          <p style={{ color: '#666', marginBottom: '1.5rem' }}>Please create a custom theme first to view the categories.</p>
+          <a href="/create-store" style={{
+            display: 'inline-block',
+            padding: '0.75rem 1.5rem',
+            backgroundColor: '#007bff',
+            color: 'white',
+            textDecoration: 'none',
+            borderRadius: '8px',
+            fontWeight: '600'
+          }}>Create Theme</a>
+        </div>
+      </div>
+    );
+  }
   const categoryNames = getCategories();
   
   // Get category data from centralized categories file
@@ -39,15 +73,15 @@ export default function Categories() {
           marginBottom: '4rem'
         }}>
           <h1 style={{
-            fontSize: defaultTheme.sizing.textSizes['4xl'],
-            fontWeight: defaultTheme.sizing.fontWeights.bold,
+            fontSize: theme.sizing.textSizes['4xl'],
+            fontWeight: theme.sizing.fontWeights.bold,
             marginBottom: '1rem',
             color: '#333'
           }}>
             Shop by Categories
           </h1>
           <p style={{
-            fontSize: defaultTheme.sizing.textSizes.lg,
+            fontSize: theme.sizing.textSizes.lg,
             color: '#666',
             maxWidth: '600px',
             margin: '0 auto'
@@ -111,8 +145,8 @@ export default function Categories() {
                 
                 {/* Category Info */}
                 <h3 style={{
-                  fontSize: defaultTheme.sizing.textSizes.xl,
-                  fontWeight: defaultTheme.sizing.fontWeights.bold,
+                  fontSize: theme.sizing.textSizes.xl,
+                  fontWeight: theme.sizing.fontWeights.bold,
                   marginBottom: '0.5rem',
                   color: '#333'
                 }}>
@@ -122,7 +156,7 @@ export default function Categories() {
                 <p style={{
                   color: '#666',
                   marginBottom: '1.5rem',
-                  fontSize: defaultTheme.sizing.textSizes.sm
+                  fontSize: theme.sizing.textSizes.sm
                 }}>
                   {categoryProducts.length} product{categoryProducts.length !== 1 ? 's' : ''} available
                 </p>
@@ -133,7 +167,7 @@ export default function Categories() {
                     variant="primary"
                     size="medium"
                     styles={{
-                      ...defaultTheme.button,
+                      ...theme.button,
                       backgroundColor: categoryColor
                     }}
                   >
@@ -163,8 +197,8 @@ export default function Categories() {
               }}>
                 <div>
                   <h2 style={{
-                    fontSize: defaultTheme.sizing.textSizes['2xl'],
-                    fontWeight: defaultTheme.sizing.fontWeights.bold,
+                    fontSize: theme.sizing.textSizes['2xl'],
+                    fontWeight: theme.sizing.fontWeights.bold,
                     color: '#333',
                     marginBottom: '0.5rem'
                   }}>
@@ -172,7 +206,7 @@ export default function Categories() {
                   </h2>
                   <p style={{
                     color: '#666',
-                    fontSize: defaultTheme.sizing.textSizes.base
+                    fontSize: theme.sizing.textSizes.base
                   }}>
                     Popular products from this category
                   </p>
@@ -208,8 +242,8 @@ export default function Categories() {
           border: '1px solid #f0f0f0'
         }}>
           <h2 style={{
-            fontSize: defaultTheme.sizing.textSizes['2xl'],
-            fontWeight: defaultTheme.sizing.fontWeights.bold,
+            fontSize: theme.sizing.textSizes['2xl'],
+            fontWeight: theme.sizing.fontWeights.bold,
             marginBottom: '1rem',
             color: '#333'
           }}>
@@ -218,7 +252,7 @@ export default function Categories() {
           <p style={{
             color: '#666',
             marginBottom: '2rem',
-            fontSize: defaultTheme.sizing.textSizes.lg,
+            fontSize: theme.sizing.textSizes.lg,
             maxWidth: '600px',
             margin: '0 auto 2rem'
           }}>
