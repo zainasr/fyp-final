@@ -70,7 +70,7 @@ export default function Navbar({ styles, basePath = '', theme: passedTheme }: Na
 
   return (
     <nav style={{
-      backgroundColor: isScrolled ? 'rgba(255, 255, 255, 0.95)' : navbarStyles.backgroundColor,
+      backgroundColor: isScrolled ? (navbarStyles.backgroundColor || 'rgba(255, 255, 255, 0.95)') : navbarStyles.backgroundColor,
       padding: isScrolled ? `${defaultTheme.sizing.spacing.sm} 0` : navbarStyles.padding,
       fontFamily: navbarStyles.fontFamily,
       color: navbarStyles.color,

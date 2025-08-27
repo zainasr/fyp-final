@@ -28,6 +28,27 @@ export function PreviewThemeProvider({ children }: { children: React.ReactNode }
     }
   }, [storeName]);
 
+  // Listen for theme updates from editor iframe
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      // Only accept messages from same origin for security
+      if (event.origin !== window.location.origin) {
+        return;
+      }
+
+      if (event.data && event.data.type === 'THEME_UPDATE' && event.data.theme) {
+        console.log('Received theme update from editor:', event.data.theme);
+        setTheme(event.data.theme);
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    
+    return () => {
+      window.removeEventListener('message', handleMessage);
+    };
+  }, []);
+
   const fetchStoreTheme = async (name: string) => {
     try {
       setLoading(true);

@@ -36,8 +36,8 @@ export default function Footer({ styles, basePath = '', theme: passedTheme }: Fo
 
   return (
     <footer style={{
-      backgroundColor: '#1a202c',
-      color: '#ffffff',
+      backgroundColor: footerStyles.backgroundColor || '#1a202c',
+      color: footerStyles.color || '#ffffff',
       padding: `${defaultTheme.sizing.spacing['3xl']} 0 ${defaultTheme.sizing.spacing.xl}`,
       marginTop: defaultTheme.sizing.spacing['3xl']
     }}>

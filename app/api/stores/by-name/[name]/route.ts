@@ -73,3 +73,77 @@ export async function GET(
     );
   }
 }
+
+// PATCH /api/stores/by-name/[name] - Update store theme
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ name: string }> }
+) {
+  try {
+    const { name: storeName } = await params;
+    const body = await request.json();
+    const { theme } = body;
+
+    if (!storeName) {
+      return NextResponse.json(
+        { error: 'Store name is required' },
+        { status: 400 }
+      );
+    }
+
+    if (!theme) {
+      return NextResponse.json(
+        { error: 'Theme data is required' },
+        { status: 400 }
+      );
+    }
+
+    // First, get the store ID
+    const storeResult = await query(
+      'SELECT id FROM stores WHERE store_name = ? AND is_active = TRUE',
+      [storeName]
+    ) as any[];
+
+    if (storeResult.length === 0) {
+      return NextResponse.json(
+        { error: 'Store not found' },
+        { status: 404 }
+      );
+    }
+
+    const storeId = storeResult[0].id;
+
+    // Check if theme already exists
+    const existingTheme = await query(
+      'SELECT id FROM store_themes WHERE store_id = ? AND is_active = TRUE',
+      [storeId]
+    ) as any[];
+
+    const themeDataString = JSON.stringify(theme);
+
+    if (existingTheme.length > 0) {
+      // Update existing theme
+      await query(
+        'UPDATE store_themes SET theme_data = ?, updated_at = NOW() WHERE store_id = ? AND is_active = TRUE',
+        [themeDataString, storeId]
+      );
+    } else {
+      // Create new theme
+      await query(
+        'INSERT INTO store_themes (store_id, theme_data, is_active, created_at, updated_at) VALUES (?, ?, TRUE, NOW(), NOW())',
+        [storeId, themeDataString]
+      );
+    }
+
+    return NextResponse.json(
+      { success: true, message: 'Theme updated successfully' },
+      { status: 200 }
+    );
+  } catch (error) {
+    console.error('Update theme error:', error);
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
+  }
+}
