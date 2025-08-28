@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import { EditorThemeProvider } from '../../../context/EditorThemeProvider';
 import ThemeSidebar from '../../../components/ThemeSidebar';
+import AIChatSidebar from '../../../components/AIChatSidebar';
 import PageSelector from '../../../components/PageSelector';
 import PreviewFrame from '../../../components/PreviewFrame';
 import { ThemeConfig } from '../../../types/styles';
@@ -27,6 +28,7 @@ export default function EditorPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [aiChatOpen, setAiChatOpen] = useState(false);
 
   // Fetch store data and theme from database
   useEffect(() => {
@@ -294,6 +296,36 @@ export default function EditorPage() {
               alignItems: 'center',
               gap: '12px'
             }}>
+              <button
+                onClick={() => setAiChatOpen(!aiChatOpen)}
+                style={{
+                  padding: '10px 16px',
+                  backgroundColor: aiChatOpen ? '#7c3aed' : '#3b82f6',
+                  color: '#ffffff',
+                  border: 'none',
+                  borderRadius: '8px',
+                  fontSize: '14px',
+                  fontWeight: '600',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  transition: 'all 0.2s ease',
+                  boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = 'translateY(-1px)';
+                  e.currentTarget.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.15)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = 'translateY(0)';
+                  e.currentTarget.style.boxShadow = '0 2px 4px rgba(0, 0, 0, 0.1)';
+                }}
+              >
+                <span style={{ fontSize: '16px' }}>🤖</span>
+                <span>{aiChatOpen ? 'Close AI Chat' : 'Edit with AI'}</span>
+              </button>
+              
               <span style={{
                 fontSize: '14px',
                 color: '#6b7280'
@@ -310,6 +342,14 @@ export default function EditorPage() {
           />
         </div>
       </div>
+      
+      {/* AI Chat Sidebar */}
+      <AIChatSidebar
+        isOpen={aiChatOpen}
+        onClose={() => setAiChatOpen(false)}
+        storeName={storeName}
+        selectedPage={selectedPage}
+      />
     </EditorThemeProvider>
   );
 }
