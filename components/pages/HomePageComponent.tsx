@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation';
 import { usePreviewTheme } from '../../context/PreviewThemeProvider';
 import { getFeaturedProducts } from '../../data/products';
 import { categories } from '../../data/categories';
+import { defaultTheme } from '../../config/defaultTheme';
 import Button from '../Button';
 import ProductCard from '../ProductCard';
 
@@ -132,7 +133,7 @@ export default function HomePageComponent() {
       <section style={{
         background: theme.hero.backgroundImage,
         backgroundColor: theme.hero.backgroundColor,
-        minHeight: theme.hero.minHeight,
+        minHeight: theme.sizing?.heights?.hero || defaultTheme.sizing.heights.hero,
         display: 'flex',
         alignItems: 'center',
         position: 'relative',
@@ -211,19 +212,19 @@ export default function HomePageComponent() {
               <Link href={`/${storeName}/preview/shop`}>
                  <div style={{
                    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.2)',
-                   borderRadius: '50px',
+                   borderRadius: theme.button.borderRadius,
                    display: 'inline-block'
                  }}>
                    <Button variant="primary" size="large" styles={{
                      ...theme.button,
                      backgroundColor: 'white',
                      color: '#667eea',
-                     border: 'none',
-                     padding: '1rem 2rem',
-                     fontSize: theme.sizing.textSizes.lg,
-                     fontWeight: theme.sizing.fontWeights.semibold,
-                     borderRadius: '50px',
-                     transition: 'all 0.3s ease'
+                     border: theme.button.border,
+                     padding: theme.button.padding,
+                     fontSize: theme.button.fontSize,
+                     fontWeight: theme.button.fontWeight,
+                     borderRadius: theme.button.borderRadius,
+                     transition: theme.button.transition
                    }}>
                      🛍️ Shop Now
                    </Button>
@@ -232,19 +233,19 @@ export default function HomePageComponent() {
               <Link href={`/${storeName}/preview/categories`}>
                  <div style={{
                    backdropFilter: 'blur(10px)',
-                   borderRadius: '50px',
+                   borderRadius: theme.button.borderRadius,
                    display: 'inline-block'
                  }}>
                    <Button variant="outline" size="large" styles={{
                      ...theme.button,
                      backgroundColor: 'rgba(255, 255, 255, 0.1)',
                      color: 'white',
-                     border: '2px solid rgba(255, 255, 255, 0.3)',
-                     padding: '1rem 2rem',
-                     fontSize: theme.sizing.textSizes.lg,
-                     fontWeight: theme.sizing.fontWeights.semibold,
-                     borderRadius: '50px',
-                     transition: 'all 0.3s ease'
+                     border: `2px solid rgba(255, 255, 255, 0.3)`,
+                     padding: theme.button.padding,
+                     fontSize: theme.button.fontSize,
+                     fontWeight: theme.button.fontWeight,
+                     borderRadius: theme.button.borderRadius,
+                     transition: theme.button.transition
                    }}>
                      📂 Browse Categories
                    </Button>
@@ -553,17 +554,17 @@ export default function HomePageComponent() {
              <Link href={`/${storeName}/preview/categories`}>
                <div style={{
                  background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                 borderRadius: '50px',
+                 borderRadius: theme.button.borderRadius,
                  display: 'inline-block'
                }}>
                  <Button variant="primary" size="large" styles={{
                    ...theme.button,
                    backgroundColor: 'transparent',
-                   border: 'none',
-                   padding: '1rem 2rem',
-                   fontSize: theme.sizing.textSizes.lg,
-                   fontWeight: theme.sizing.fontWeights.semibold,
-                   borderRadius: '50px',
+                   border: theme.button.border,
+                   padding: theme.button.padding,
+                   fontSize: theme.button.fontSize,
+                   fontWeight: theme.button.fontWeight,
+                   borderRadius: theme.button.borderRadius,
                    color: 'white'
                  }}>
                    View All Categories
@@ -626,17 +627,17 @@ export default function HomePageComponent() {
              <Link href={`/${storeName}/preview/shop`}>
                <div style={{
                  background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                 borderRadius: '50px',
+                 borderRadius: theme.button.borderRadius,
                  display: 'inline-block'
                }}>
                  <Button variant="primary" size="large" styles={{
                    ...theme.button,
                    backgroundColor: 'transparent',
-                   border: 'none',
-                   padding: '1rem 2rem',
-                   fontSize: theme.sizing.textSizes.lg,
-                   fontWeight: theme.sizing.fontWeights.semibold,
-                   borderRadius: '50px',
+                   border: theme.button.border,
+                   padding: theme.button.padding,
+                   fontSize: theme.button.fontSize,
+                   fontWeight: theme.button.fontWeight,
+                   borderRadius: theme.button.borderRadius,
                    color: 'white'
                  }}>
                    View All Products
@@ -788,8 +789,8 @@ export default function HomePageComponent() {
       {/* Newsletter Section */}
       <section style={{
         padding: theme.pageSection.padding,
-        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-        color: 'white',
+        background: theme.hero.backgroundImage,
+        color: theme.hero.color,
         position: 'relative',
         overflow: 'hidden'
       }}>
@@ -813,7 +814,8 @@ export default function HomePageComponent() {
           <h2 style={{
             fontSize: theme.sizing.textSizes['4xl'],
             fontWeight: theme.sizing.fontWeights.extrabold,
-            marginBottom: theme.sizing.spacing.md
+            marginBottom: theme.sizing.spacing.md,
+            color: theme.hero.color
           }}>
             Stay Updated
           </h2>
@@ -823,7 +825,8 @@ export default function HomePageComponent() {
             marginBottom: theme.sizing.spacing['2xl'],
             opacity: '0.9',
             maxWidth: '600px',
-            margin: '0 auto 2rem'
+            margin: '0 auto 2rem',
+            color: theme.hero.color
           }}>
             Subscribe to our newsletter and be the first to know about new products, exclusive offers, and style tips.
           </p>
@@ -842,22 +845,25 @@ export default function HomePageComponent() {
               style={{
                 flex: '1',
                 minWidth: '250px',
-                padding: '1rem 1.5rem',
-                borderRadius: '50px',
-                border: 'none',
-                fontSize: theme.sizing.textSizes.base,
-                outline: 'none'
+                padding: theme.input.padding,
+                borderRadius: theme.input.borderRadius,
+                border: theme.input.border,
+                fontSize: theme.input.fontSize,
+                fontFamily: theme.input.fontFamily,
+                backgroundColor: theme.input.backgroundColor,
+                color: theme.input.color,
+                outline: theme.input.outline
               }}
             />
             <Button variant="primary" size="large" styles={{
               ...theme.button,
               backgroundColor: 'white',
               color: '#667eea',
-              border: 'none',
-              padding: '1rem 2rem',
-              fontSize: theme.sizing.textSizes.base,
-              fontWeight: theme.sizing.fontWeights.semibold,
-              borderRadius: '50px'
+              border: theme.button.border,
+              padding: theme.button.padding,
+              fontSize: theme.button.fontSize,
+              fontWeight: theme.button.fontWeight,
+              borderRadius: theme.button.borderRadius
             }}>
               Subscribe
             </Button>
@@ -866,7 +872,8 @@ export default function HomePageComponent() {
           <p style={{
             fontSize: theme.sizing.textSizes.sm,
             marginTop: '1rem',
-            opacity: '0.8'
+            opacity: '0.8',
+            color: theme.hero.color
           }}>
             We respect your privacy. Unsubscribe at any time.
           </p>

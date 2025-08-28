@@ -38,8 +38,7 @@ export default function Footer({ styles, basePath = '', theme: passedTheme }: Fo
     <footer style={{
       backgroundColor: footerStyles.backgroundColor || '#1a202c',
       color: footerStyles.color || '#ffffff',
-      padding: `${defaultTheme.sizing.spacing['3xl']} 0 ${defaultTheme.sizing.spacing.xl}`,
-      marginTop: defaultTheme.sizing.spacing['3xl']
+      padding: `${defaultTheme.sizing.spacing['3xl']} 0 ${defaultTheme.sizing.spacing.xl}`
     }}>
       <div style={{
         maxWidth: '1200px',

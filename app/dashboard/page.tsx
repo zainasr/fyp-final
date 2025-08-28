@@ -366,7 +366,7 @@ export default function DashboardPage() {
                         Preview
                       </button>
                     </Link>
-                    <Link href={`/create-store?edit=${store.id}`}>
+                    <Link href={`/${store.store_name}/editor`}>
                       <button style={{
                         padding: '0.5rem 1rem',
                         backgroundColor: '#3b82f6',

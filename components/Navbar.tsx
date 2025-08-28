@@ -71,7 +71,8 @@ export default function Navbar({ styles, basePath = '', theme: passedTheme }: Na
   return (
     <nav style={{
       backgroundColor: isScrolled ? (navbarStyles.backgroundColor || 'rgba(255, 255, 255, 0.95)') : navbarStyles.backgroundColor,
-      padding: isScrolled ? `${defaultTheme.sizing.spacing.sm} 0` : navbarStyles.padding,
+      padding: navbarStyles.padding,
+      height: currentTheme.sizing?.heights?.navbar || defaultTheme.sizing.heights.navbar,
       fontFamily: navbarStyles.fontFamily,
       color: navbarStyles.color,
       boxShadow: isScrolled ? '0 4px 20px rgba(0, 0, 0, 0.1)' : navbarStyles.boxShadow,
@@ -81,7 +82,9 @@ export default function Navbar({ styles, basePath = '', theme: passedTheme }: Na
       width: '100%',
       backdropFilter: isScrolled ? 'blur(10px)' : 'none',
       transition: 'all 0.3s ease',
-      borderBottom: isScrolled ? '1px solid rgba(0, 0, 0, 0.1)' : 'none'
+      borderBottom: isScrolled ? '1px solid rgba(0, 0, 0, 0.1)' : 'none',
+      display: 'flex',
+      alignItems: 'center'
     }}>
       <div style={{
         maxWidth: '1200px',
@@ -90,7 +93,9 @@ export default function Navbar({ styles, basePath = '', theme: passedTheme }: Na
         justifyContent: 'space-between',
         alignItems: 'center',
         position: 'relative',
-        padding: `0 ${defaultTheme.sizing.spacing.containerPadding}`
+        padding: `0 ${defaultTheme.sizing.spacing.containerPadding}`,
+        width: '100%',
+        height: '100%'
       }}>
         {/* Logo */}
         <Link href={basePath || '/'} style={{

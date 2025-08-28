@@ -5,7 +5,7 @@ import { query } from '@/lib/database';
 // GET /api/stores/[id] - Get a specific store
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const user = await getCurrentUser(request);
@@ -17,7 +17,8 @@ export async function GET(
       );
     }
 
-    const storeId = parseInt(params.id);
+    const resolvedParams = await params;
+    const storeId = parseInt(resolvedParams.id);
     if (isNaN(storeId)) {
       return NextResponse.json(
         { error: 'Invalid store ID' },
@@ -56,7 +57,7 @@ export async function GET(
 // PUT /api/stores/[id] - Update a store
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const user = await getCurrentUser(request);
@@ -68,7 +69,8 @@ export async function PUT(
       );
     }
 
-    const storeId = parseInt(params.id);
+    const resolvedParams = await params;
+    const storeId = parseInt(resolvedParams.id);
     if (isNaN(storeId)) {
       return NextResponse.json(
         { error: 'Invalid store ID' },
@@ -178,7 +180,7 @@ export async function PUT(
 // DELETE /api/stores/[id] - Delete a store
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const user = await getCurrentUser(request);
@@ -190,7 +192,8 @@ export async function DELETE(
       );
     }
 
-    const storeId = parseInt(params.id);
+    const resolvedParams = await params;
+    const storeId = parseInt(resolvedParams.id);
     if (isNaN(storeId)) {
       return NextResponse.json(
         { error: 'Invalid store ID' },
