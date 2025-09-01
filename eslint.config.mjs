@@ -29,6 +29,8 @@ const eslintConfig = [
       "react-hooks/rules-of-hooks": "off",
       "react/no-unescaped-entities": "off",
       "@next/next/no-img-element": "off",
+      "prefer-const": "off",
+      "import/no-anonymous-default-export": "off",
     },
   },
 ];

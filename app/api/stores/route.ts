@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { query } from '@/lib/database';
+import { categories } from '@/data/categories';
+import { products } from '@/data/products';
 
 // GET /api/stores - Get all stores for the authenticated user
 export async function GET(request: NextRequest) {
@@ -100,6 +102,25 @@ export async function POST(request: NextRequest) {
       'INSERT INTO store_themes (store_id, theme_data) VALUES (?, ?)',
       [storeId, themeData]
     );
+
+    // Insert default categories and create a mapping
+    const categoryMapping: { [key: string]: number } = {};
+    for (const category of categories) {
+      const result = await query(
+        'INSERT INTO categories (store_id, category_id, name, description, image) VALUES (?, ?, ?, ?, ?)',
+        [storeId, category.id, category.name, category.description, category.image]
+      );
+      categoryMapping[category.name] = (result as any).insertId;
+    }
+
+    // Insert default products with category_id references
+    for (const product of products) {
+      const categoryDbId = categoryMapping[product.category] || null;
+      await query(
+        'INSERT INTO products (store_id, product_id, name, description, price, image, category_id, in_stock) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        [storeId, product.id, product.name, product.description, product.price, product.image, categoryDbId, product.inStock]
+      );
+    }
 
     // Get the created store with theme
     const createdStore = await query(

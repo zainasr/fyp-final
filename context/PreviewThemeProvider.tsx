@@ -5,8 +5,17 @@ import { useParams } from 'next/navigation';
 import { defaultTheme } from '../config/defaultTheme';
 import type { ThemeConfig } from '../types/styles';
 
+type StoreMetadata = {
+  id: number;
+  store_name: string;
+  display_name: string;
+  description: string;
+  is_active: boolean;
+};
+
 type PreviewThemeContextValue = {
   theme: ThemeConfig;
+  storeMetadata: StoreMetadata | null;
   loading: boolean;
   error: string | null;
 };
@@ -17,6 +26,7 @@ export function PreviewThemeProvider({ children }: { children: React.ReactNode }
   const params = useParams();
   const storeName = params.storename as string;
   const [theme, setTheme] = useState<ThemeConfig>(defaultTheme);
+  const [storeMetadata, setStoreMetadata] = useState<StoreMetadata | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -59,6 +69,14 @@ export function PreviewThemeProvider({ children }: { children: React.ReactNode }
       if (response.ok) {
         const data = await response.json();
         
+        setStoreMetadata({
+          id: data.store.id,
+          store_name: data.store.store_name,
+          display_name: data.store.display_name,
+          description: data.store.description,
+          is_active: data.store.is_active
+        });
+        
         if (data.store.theme_data) {
           const themeData = JSON.parse(data.store.theme_data);
           setTheme(themeData);
@@ -85,6 +103,7 @@ export function PreviewThemeProvider({ children }: { children: React.ReactNode }
 
   const value = {
     theme,
+    storeMetadata,
     loading,
     error
   };

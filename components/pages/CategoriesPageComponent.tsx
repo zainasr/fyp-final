@@ -1,13 +1,13 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter, useParams } from 'next/navigation';
-import { getCategories, getProductsByCategory } from '../../data/products';
 import { usePreviewTheme } from '../../context/PreviewThemeProvider';
 import ProductCard from '../ProductCard';
+import ProductCardSkeleton from '../ProductCardSkeleton';
+import CategoryCardSkeleton from '../CategoryCardSkeleton';
 import Button from '../Button';
-import { categories, getCategoryImage } from '../../data/categories';
 
 export default function CategoriesPageComponent() {
   const { theme } = usePreviewTheme();
@@ -15,13 +15,91 @@ export default function CategoriesPageComponent() {
   const params = useParams();
   const storeName = params.storename as string;
   const baseUrl = `/${storeName}/preview`;
-
-  const categoryNames = getCategories();
   
-  // Get category data from centralized categories file
-  const availableCategories = categories.filter(category => 
-    categoryNames.includes(category.name)
-  );
+  const [categories, setCategories] = useState<any[]>([]);
+  const [products, setProducts] = useState<any[]>([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const [productsLoading, setProductsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      if (!storeName) return;
+      
+      try {
+        setCategoriesLoading(true);
+        setProductsLoading(true);
+        
+        // Fetch categories
+        const categoriesResponse = await fetch(`/api/stores/by-name/${storeName}/categories`);
+        const categoriesData = await categoriesResponse.json();
+        
+        if (categoriesData.success) {
+          setCategories(categoriesData.categories);
+        }
+        setCategoriesLoading(false);
+        
+        // Fetch all products
+        const productsResponse = await fetch(`/api/stores/by-name/${storeName}/products`);
+        const productsData = await productsResponse.json();
+        
+        if (productsData.success) {
+          setProducts(productsData.products);
+        }
+        setProductsLoading(false);
+      } catch (err) {
+        console.error('Error fetching data:', err);
+        setError(err instanceof Error ? err.message : 'Failed to fetch data');
+        setCategoriesLoading(false);
+        setProductsLoading(false);
+      }
+    };
+    
+    fetchData();
+  }, [storeName]);
+  
+  // Helper function to get products by category
+  const getProductsByCategory = (categoryName: string) => {
+    return products.filter(product => product.category_name === categoryName);
+  };
+  
+
+  
+  if (error) {
+    return (
+      <div style={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#f8f9fa'
+      }}>
+        <div style={{
+          textAlign: 'center',
+          padding: '2rem',
+          backgroundColor: 'white',
+          borderRadius: '12px',
+          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)'
+        }}>
+          <h2 style={{
+            fontSize: '2rem',
+            fontWeight: 'bold',
+            marginBottom: '1rem',
+            color: '#dc2626'
+          }}>
+            Error Loading Categories
+          </h2>
+          <p style={{
+            color: '#6b7280',
+            marginBottom: '2rem',
+            fontSize: '1.125rem'
+          }}>
+            {error}
+          </p>
+        </div>
+      </div>
+    );
+  }
   
   const getCategoryColor = (index: number) => {
     const colors = [
@@ -69,10 +147,14 @@ export default function CategoriesPageComponent() {
         <div style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-          gap: theme.sizing?.spacing?.xl || '2rem',
+          gap: theme.sizing.spacing.xl || '2rem',
           marginBottom: theme.sizing?.spacing?.['3xl'] || '4rem'
-        }}>
-          {availableCategories.map((category, index) => {
+        }}>          {categoriesLoading ? (
+            Array.from({ length: 6 }).map((_, index) => (
+              <CategoryCardSkeleton key={index} />
+            ))
+          ) : (
+            categories.map((category: any, index: number) => {
              const categoryProducts = getProductsByCategory(category.name);
              const categoryColor = getCategoryColor(index);
             
@@ -112,35 +194,24 @@ export default function CategoriesPageComponent() {
                   alignItems: 'center',
                   justifyContent: 'center'
                 }}>
-                  <img 
-                    src={getCategoryImage(category.name)}
-                    alt={category.name}
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'cover'
-                    }}
-                    onError={(e) => {
-                      // Fallback for missing images
-                      e.currentTarget.style.display = 'none';
-                      const parent = e.currentTarget.parentElement;
-                      if (parent) {
-                        parent.innerHTML = `
-                          <div style="
-                            width: 100%; 
-                            height: 100%; 
-                            display: flex; 
-                            align-items: center; 
-                            justify-content: center; 
-                            font-size: 2rem;
-                            color: ${categoryColor};
-                          ">
-                            📦
-                          </div>
-                        `;
-                      }
-                    }}
-                  />
+                  {category.image ? (
+                    <img 
+                      src={category.image}
+                      alt={category.name}
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover'
+                      }}
+                    />
+                  ) : (
+                    <div style={{
+                      fontSize: '2rem',
+                      color: categoryColor
+                    }}>
+                      📦
+                    </div>
+                  )}
                 </div>
                 
                 {/* Category Info */}
@@ -176,11 +247,12 @@ export default function CategoriesPageComponent() {
                 </Link>
               </div>
             );
-          })}
+          })
+          )}
         </div>
         
         {/* Featured Products from Each Category */}
-        {availableCategories.map((category, categoryIndex) => {
+        {categories.map((category: any, categoryIndex: number) => {
           const categoryProducts = getProductsByCategory(category.name).slice(0, 3);
           
           if (categoryProducts.length === 0) return null;
@@ -227,9 +299,15 @@ export default function CategoriesPageComponent() {
                 gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
                 gap: theme.sizing.spacing.xl || '2rem'
               }}>
-                {categoryProducts.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
+                {productsLoading ? (
+                  Array.from({ length: 3 }).map((_, index) => (
+                    <ProductCardSkeleton key={index} />
+                  ))
+                ) : (
+                  categoryProducts.map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                  ))
+                )}
               </div>
             </div>
           );

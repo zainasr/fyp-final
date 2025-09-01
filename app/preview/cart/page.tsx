@@ -258,7 +258,7 @@ export default function Cart() {
                         color: theme.categoryCard.titleColor,
                         margin: 0
                       }}>
-                        ${item.product.price.toFixed(2)}
+                        ${typeof item.product.price === 'number' ? item.product.price.toFixed(2) : parseFloat(item.product.price || '0').toFixed(2)}
                       </p>
                     </div>
                     

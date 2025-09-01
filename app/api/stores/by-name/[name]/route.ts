@@ -124,13 +124,13 @@ export async function PATCH(
     if (existingTheme.length > 0) {
       // Update existing theme
       await query(
-        'UPDATE store_themes SET theme_data = ?, updated_at = NOW() WHERE store_id = ? AND is_active = TRUE',
+        'UPDATE store_themes SET theme_data = ?, updated_at = CURRENT_TIMESTAMP WHERE store_id = ? AND is_active = TRUE',
         [themeDataString, storeId]
       );
     } else {
       // Create new theme
       await query(
-        'INSERT INTO store_themes (store_id, theme_data, is_active, created_at, updated_at) VALUES (?, ?, TRUE, NOW(), NOW())',
+        'INSERT INTO store_themes (store_id, theme_data, is_active, created_at, updated_at) VALUES (?, ?, TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)',
         [storeId, themeDataString]
       );
     }

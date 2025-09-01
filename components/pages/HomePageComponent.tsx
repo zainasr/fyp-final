@@ -1,21 +1,59 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { usePreviewTheme } from '../../context/PreviewThemeProvider';
-import { getFeaturedProducts } from '../../data/products';
-import { categories } from '../../data/categories';
-import { defaultTheme } from '../../config/defaultTheme';
-import Button from '../Button';
 import ProductCard from '../ProductCard';
+import ProductCardSkeleton from '../ProductCardSkeleton';
+import CategoryCardSkeleton from '../CategoryCardSkeleton';
+import Button from '../Button';
+import { defaultTheme } from '../../config/defaultTheme';
 
 export default function HomePageComponent() {
   const { theme, loading, error } = usePreviewTheme();
   const params = useParams();
   const storeName = params.storename as string;
-  const featuredProducts = getFeaturedProducts();
+  const [featuredProducts, setFeaturedProducts] = useState<any[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
+  const [dataLoading, setDataLoading] = useState(true);
+  const [dataError, setDataError] = useState<string | null>(null);
 
+  useEffect(() => {
+    const fetchData = async () => {
+      if (!storeName) return;
+      
+      try {
+        setDataLoading(true);
+        
+        // Fetch categories
+        const categoriesResponse = await fetch(`/api/stores/by-name/${storeName}/categories`);
+        const categoriesData = await categoriesResponse.json();
+        
+        // Fetch featured products (limit to 6)
+        const productsResponse = await fetch(`/api/stores/by-name/${storeName}/products?featured=true&limit=6`);
+        const productsData = await productsResponse.json();
+        
+        if (categoriesData.success) {
+          setCategories(categoriesData.categories);
+        }
+        
+        if (productsData.success) {
+          setFeaturedProducts(productsData.products);
+        }
+        
+        setDataLoading(false);
+      } catch (err) {
+        console.error('Error fetching data:', err);
+        setDataError(err instanceof Error ? err.message : 'Failed to fetch data');
+        setDataLoading(false);
+      }
+    };
+    
+    fetchData();
+  }, [storeName]);
+
+  // Only show main loading spinner when theme is loading
   if (loading) {
     return (
       <div style={{
@@ -50,7 +88,7 @@ export default function HomePageComponent() {
     );
   }
 
-  if (error) {
+  if (error || dataError) {
     return (
       <div style={{
         minHeight: '100vh',
@@ -68,7 +106,7 @@ export default function HomePageComponent() {
           boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)'
         }}>
           <h1 style={{ fontSize: '2rem', marginBottom: '1rem', color: '#dc3545' }}>Error</h1>
-          <p style={{ color: '#666', marginBottom: '1.5rem' }}>{error}</p>
+          <p style={{ color: '#666', marginBottom: '1.5rem' }}>{error || dataError}</p>
           <a href="/create-store" style={{
             display: 'inline-block',
             padding: '0.75rem 1.5rem',
@@ -458,7 +496,13 @@ export default function HomePageComponent() {
             gap: '2rem',
             marginBottom: '3rem'
           }}>
-            {categories.slice(0, 6).map((category, index) => {
+            {dataLoading ? (
+              // Show skeleton loading for categories
+              Array.from({ length: 6 }).map((_, index) => (
+                <CategoryCardSkeleton key={`category-skeleton-${index}`} />
+              ))
+            ) : (
+              categories.slice(0, 6).map((category, index) => {
               const colors = [
                 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
                 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
@@ -545,7 +589,8 @@ export default function HomePageComponent() {
                 </div>
               </Link>
               );
-            })}
+              })
+            )}
           </div>
           
           <div style={{
@@ -616,9 +661,15 @@ export default function HomePageComponent() {
             gap: '2rem',
             marginBottom: '3rem'
           }}>
-            {featuredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
+            {dataLoading ? (
+              Array.from({ length: 6 }).map((_, index) => (
+                <ProductCardSkeleton key={index} />
+              ))
+            ) : (
+              featuredProducts.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))
+            )}
           </div>
           
           <div style={{

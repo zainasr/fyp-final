@@ -1,12 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createUser, generateToken } from '@/lib/auth';
-import { initDatabase } from '@/lib/database';
 
 export async function POST(request: NextRequest) {
   try {
-    // Initialize database if needed
-    await initDatabase();
-    
     const body = await request.json();
     const { email, password, firstName, lastName } = body;
 

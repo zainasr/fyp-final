@@ -22,8 +22,81 @@ const publicRoutes = [
   '/api/stores/by-name'
 ];
 
-export function middleware(request: NextRequest) {
+// Function to extract subdomain from hostname
+function getSubdomain(hostname: string): string | null {
+  // Remove www. if present
+  const cleanHostname = hostname.replace(/^www\./, '');
+  
+  // Check if it's the main domain (livewebify.app)
+  if (cleanHostname === 'livewebify.app' || cleanHostname === 'localhost:3000' || cleanHostname === 'localhost') {
+    return null;
+  }
+  
+  // Extract subdomain
+  const parts = cleanHostname.split('.');
+  if (parts.length >= 3) {
+    // For subdomains like store.livewebify.app
+    return parts[0];
+  }
+  
+  return null;
+}
+
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const hostname = request.headers.get('host') || '';
+  const subdomain = getSubdomain(hostname);
+  
+  // Handle subdomain routing
+  if (subdomain) {
+    // If it's a subdomain request, rewrite to the store preview page
+    // This allows store.livewebify.app to serve content from /[storename]/preview
+    
+    // Allow static files and Next.js internal routes
+    if (pathname.startsWith('/_next') || 
+        pathname.startsWith('/favicon') ||
+        pathname.includes('.') ||
+        pathname.startsWith('/api/')) {
+      return NextResponse.next();
+    }
+    
+    // Validate store exists by making internal API call
+    try {
+      const storeValidationUrl = new URL(`/api/stores/by-name/${subdomain}`, request.url);
+      const storeResponse = await fetch(storeValidationUrl.toString(), {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      
+      if (!storeResponse.ok) {
+        // Store doesn't exist, redirect to main domain with error
+        const redirectUrl = new URL('/', 'https://livewebify.app');
+        redirectUrl.searchParams.set('error', 'store-not-found');
+        return NextResponse.redirect(redirectUrl);
+      }
+    } catch (error) {
+      console.error('Store validation error:', error);
+      // On validation error, redirect to main domain
+      const redirectUrl = new URL('/', 'https://livewebify.app');
+      redirectUrl.searchParams.set('error', 'validation-failed');
+      return NextResponse.redirect(redirectUrl);
+    }
+    
+    // Rewrite subdomain requests to the store preview structure
+    let rewritePath;
+    if (pathname === '/') {
+      // Root subdomain request goes to store home page
+      rewritePath = `/${subdomain}/preview`;
+    } else {
+      // Other paths on subdomain go to corresponding store pages
+      rewritePath = `/${subdomain}/preview${pathname}`;
+    }
+    
+    const rewriteUrl = new URL(rewritePath, request.url);
+    return NextResponse.rewrite(rewriteUrl);
+  }
   
   // Check if the route is public
   const isPublicRoute = publicRoutes.some(route => {

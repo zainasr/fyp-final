@@ -118,7 +118,7 @@ export default function ProductCard({ product, styles = defaultTheme.card }: Pro
             fontWeight: defaultTheme.sizing.fontWeights.bold,
             color: '#007bff'
           }}>
-            ${product.price.toFixed(2)}
+            ${typeof product.price === 'number' ? product.price.toFixed(2) : parseFloat(product.price || '0').toFixed(2)}
           </span>
           
           <span style={{

@@ -1,29 +1,83 @@
 'use client';
 
-import React, { useState } from 'react';
-import { products, getCategories, searchProducts, getProductsByCategory } from '../../data/products';
+import React, { useState, useEffect } from 'react';
+import { useParams } from 'next/navigation';
 import { usePreviewTheme } from '../../context/PreviewThemeProvider';
 import ProductCard from '../ProductCard';
+import ProductCardSkeleton from '../ProductCardSkeleton';
 import Button from '../Button';
 
 export default function ShopPageComponent() {
   const { theme } = usePreviewTheme();
+  const params = useParams();
+  const storeName = params.storename as string;
 
-  const [filteredProducts, setFilteredProducts] = useState(products);
+  const [allProducts, setAllProducts] = useState<any[]>([]);
+  const [categories, setCategories] = useState<string[]>(['All']);
+  const [filteredProducts, setFilteredProducts] = useState<any[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('name');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      if (!storeName) return;
+      
+      try {
+        setLoading(true);
+        
+        // Fetch categories
+        const categoriesResponse = await fetch(`/api/stores/by-name/${storeName}/categories`);
+        const categoriesData = await categoriesResponse.json();
+        
+        // Fetch all products
+        const productsResponse = await fetch(`/api/stores/by-name/${storeName}/products`);
+        const productsData = await productsResponse.json();
+        
+        if (categoriesData.success) {
+          const categoryNames = categoriesData.categories.map((cat: any) => cat.name);
+          setCategories(['All', ...categoryNames]);
+        }
+        
+        if (productsData.success) {
+          setAllProducts(productsData.products);
+          setFilteredProducts(productsData.products);
+        }
+        
+        setLoading(false);
+      } catch (err) {
+        console.error('Error fetching data:', err);
+        setError(err instanceof Error ? err.message : 'Failed to fetch data');
+        setLoading(false);
+      }
+    };
+    
+    fetchData();
+  }, [storeName]);
   
-  const categories = ['All', ...getCategories()];
+  // Helper functions
+  const searchProducts = (query: string) => {
+    return allProducts.filter(product => 
+      product.name.toLowerCase().includes(query.toLowerCase()) ||
+      product.description.toLowerCase().includes(query.toLowerCase()) ||
+      product.category_name?.toLowerCase().includes(query.toLowerCase())
+    );
+  };
+  
+  const getProductsByCategory = (category: string) => {
+    return allProducts.filter(product => product.category_name === category);
+  };
   
   // Filter and sort products
   const handleCategoryFilter = (category: string) => {
     setSelectedCategory(category);
-    let filtered = category === 'All' ? products : getProductsByCategory(category);
+    let filtered = category === 'All' ? allProducts : getProductsByCategory(category);
     
     if (searchQuery) {
-      filtered = searchProducts(searchQuery).filter(product => 
-        category === 'All' || product.category === category
+      filtered = searchProducts(searchQuery).filter((product: any) => 
+        category === 'All' || product.category === category || product.category_name === category
       );
     }
     
@@ -32,10 +86,10 @@ export default function ShopPageComponent() {
   
   const handleSearch = (query: string) => {
     setSearchQuery(query);
-    let filtered = query ? searchProducts(query) : products;
+    let filtered = query ? searchProducts(query) : allProducts;
     
     if (selectedCategory !== 'All') {
-      filtered = filtered.filter(product => product.category === selectedCategory);
+      filtered = filtered.filter(product => product.category === selectedCategory || product.category_name === selectedCategory);
     }
     
     setFilteredProducts(sortProducts(filtered, sortBy));
@@ -46,7 +100,7 @@ export default function ShopPageComponent() {
     setFilteredProducts(sortProducts(filteredProducts, sortOption));
   };
   
-  const sortProducts = (productsToSort: typeof products, sortOption: string) => {
+  const sortProducts = (productsToSort: any[], sortOption: string) => {
     const sorted = [...productsToSort];
     
     switch (sortOption) {
@@ -60,6 +114,44 @@ export default function ShopPageComponent() {
         return sorted;
     }
   };
+
+
+  
+  if (error) {
+    return (
+      <div style={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#f8f9fa'
+      }}>
+        <div style={{
+          textAlign: 'center',
+          padding: '2rem',
+          backgroundColor: 'white',
+          borderRadius: '12px',
+          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)'
+        }}>
+          <h2 style={{
+            fontSize: '2rem',
+            fontWeight: 'bold',
+            marginBottom: '1rem',
+            color: '#dc2626'
+          }}>
+            Error Loading Products
+          </h2>
+          <p style={{
+            color: '#6b7280',
+            marginBottom: '2rem',
+            fontSize: '1.125rem'
+          }}>
+            {error}
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={{
@@ -212,7 +304,18 @@ export default function ShopPageComponent() {
         </div>
         
         {/* Products Grid */}
-        {filteredProducts.length > 0 ? (
+        {loading ? (
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+            gap: theme.sizing.spacing.xl,
+            marginBottom: theme.sizing.spacing['3xl']
+          }}>
+            {Array.from({ length: 6 }).map((_, index) => (
+              <ProductCardSkeleton key={index} />
+            ))}
+          </div>
+        ) : filteredProducts.length > 0 ? (
           <div style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
@@ -256,7 +359,7 @@ export default function ShopPageComponent() {
               onClick={() => {
                 setSearchQuery('');
                 setSelectedCategory('All');
-                setFilteredProducts(products);
+                setFilteredProducts(allProducts);
               }}
               variant="primary"
             >

@@ -113,7 +113,10 @@ export function CartProvider({ children }: CartProviderProps) {
   
   const getTotalPrice = () => {
     return state.items.reduce(
-      (total, item) => total + item.product.price * item.quantity,
+      (total, item) => {
+        const price = typeof item.product.price === 'number' ? item.product.price : parseFloat(item.product.price || '0');
+        return total + price * item.quantity;
+      },
       0
     );
   };

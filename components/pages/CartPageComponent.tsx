@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import { useCart } from '../../context/CartContext';
 import { usePreviewTheme } from '../../context/PreviewThemeProvider';
 import Button from '../Button';
@@ -9,6 +10,9 @@ import Button from '../Button';
 export default function CartPageComponent() {
   const { theme } = usePreviewTheme();
   const { items, removeFromCart, updateQuantity, clearCart, getTotalPrice, getTotalItems } = useCart();
+  const params = useParams();
+  const storeName = params.storename as string;
+  const baseUrl = `/${storeName}/preview`;
   
   const totalPrice = getTotalPrice();
   const totalItems = getTotalItems();
@@ -73,12 +77,12 @@ export default function CartPageComponent() {
             justifyContent: 'center',
             flexWrap: 'wrap'
           }}>
-            <Link href="/shop">
+            <Link href={`${baseUrl}/shop`}>
               <Button variant="primary" size="large">
                 Start Shopping
               </Button>
             </Link>
-            <Link href="/">
+            <Link href={baseUrl}>
               <Button variant="outline" size="large">
                 Back to Home
               </Button>
@@ -225,7 +229,7 @@ export default function CartPageComponent() {
                         color: theme.categoryCard.titleColor,
                         margin: 0
                       }}>
-                        ${item.product.price.toFixed(2)}
+                        ${typeof item.product.price === 'number' ? item.product.price.toFixed(2) : parseFloat(item.product.price || '0').toFixed(2)}
                       </p>
                     </div>
                     
@@ -424,10 +428,12 @@ export default function CartPageComponent() {
               flexDirection: 'column',
               gap: theme.sizing.spacing.md
             }}>
-              <Button variant="primary" size="large">
-                Proceed to Checkout
-              </Button>
-              <Link href="/shop">
+              <Link href={`${baseUrl}/checkout`}>
+                <Button variant="primary" size="large">
+                  Proceed to Checkout
+                </Button>
+              </Link>
+              <Link href={`${baseUrl}/shop`}>
                 <Button variant="outline" size="medium">
                   Continue Shopping
                 </Button>

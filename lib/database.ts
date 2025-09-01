@@ -23,10 +23,14 @@ export function getPool() {
 export async function query(sql: string, params?: any[]) {
   const connection = getPool();
   try {
-    const [results] = await connection.execute(sql, params);
+    // Ensure params is always an array, even if empty
+    const queryParams = params || [];
+    const [results] = await connection.execute(sql, queryParams);
     return results;
   } catch (error) {
     console.error('Database query error:', error);
+    console.error('SQL:', sql);
+    console.error('Params:', params);
     throw error;
   }
 }
@@ -51,20 +55,11 @@ export async function transaction(callback: (connection: mysql.PoolConnection) =
   }
 }
 
-// Database initialization
+// Database initialization (skipped since database and tables are created manually)
 export async function initDatabase() {
   try {
-    // Create database if it doesn't exist
-    const tempPool = mysql.createPool({
-      ...dbConfig,
-      database: undefined
-    });
-    
-    await tempPool.execute(`CREATE DATABASE IF NOT EXISTS ${dbConfig.database}`);
-    await tempPool.end();
-    
-    // Skip table creation to preserve existing data
-    console.log('Database initialized successfully (preserving existing tables)');
+    // Skip database and table creation since they are created manually
+    console.log('Database initialization skipped (using manually created database and tables)');
   } catch (error) {
     console.error('Database initialization error:', error);
     throw error;

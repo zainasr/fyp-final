@@ -55,7 +55,7 @@ export default function Shop() {
     
     if (searchQuery) {
       filtered = searchProducts(searchQuery).filter(product => 
-        category === 'All' || product.category === category
+        category === 'All' || product.category === category || product.category_name === category
       );
     }
     
@@ -67,7 +67,7 @@ export default function Shop() {
     let filtered = query ? searchProducts(query) : products;
     
     if (selectedCategory !== 'All') {
-      filtered = filtered.filter(product => product.category === selectedCategory);
+      filtered = filtered.filter(product => product.category === selectedCategory || product.category_name === selectedCategory);
     }
     
     setFilteredProducts(sortProducts(filtered, sortBy));

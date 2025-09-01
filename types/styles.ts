@@ -269,7 +269,9 @@ export interface Product {
   price: number;
   image: string;
   description: string;
-  category: string;
+  category: string; // Keep for backward compatibility with existing data
+  category_id?: number; // New field for database relations
+  category_name?: string; // For display purposes when joined with categories
   inStock: boolean;
 }
 
