@@ -36,8 +36,8 @@ export async function generateMetadata(
   
   if (!storeData) {
     return {
-      title: 'Store Not Found',
-      description: 'The requested store could not be found.'
+      title: `${params.storename} - Preview`,
+      description: `Preview of ${params.storename} store`
     };
   }
   

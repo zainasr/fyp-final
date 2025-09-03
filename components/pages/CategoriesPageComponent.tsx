@@ -9,12 +9,30 @@ import ProductCardSkeleton from '../ProductCardSkeleton';
 import CategoryCardSkeleton from '../CategoryCardSkeleton';
 import Button from '../Button';
 
+// Function to detect if we're on a subdomain
+function isSubdomain(): boolean {
+  if (typeof window === 'undefined') return false;
+  const hostname = window.location.hostname;
+  const cleanHostname = hostname.replace(/^www\./, '');
+  
+  // Check if it's the main domain
+  if (cleanHostname === 'livewebify.app' || cleanHostname === 'localhost:3000' || cleanHostname === 'localhost') {
+    return false;
+  }
+  
+  // Check if it has subdomain structure
+  const parts = cleanHostname.split('.');
+  return parts.length >= 3;
+}
+
 export default function CategoriesPageComponent() {
   const { theme } = usePreviewTheme();
   const router = useRouter();
   const params = useParams();
   const storeName = params.storename as string;
-  const baseUrl = `/${storeName}/preview`;
+  
+  // Set basePath based on whether we're on a subdomain or not
+  const basePath = isSubdomain() ? '' : `/${storeName}/preview`;
   
   const [categories, setCategories] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);
@@ -171,7 +189,7 @@ export default function CategoriesPageComponent() {
                   cursor: 'pointer',
                   textAlign: 'center'
                 }}
-                onClick={() => router.push(`${baseUrl}/shop?category=${encodeURIComponent(category.name)}`)}
+                onClick={() => router.push(`${basePath}/shop?category=${encodeURIComponent(category.name)}`)}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = 'translateY(-4px)';
                   e.currentTarget.style.boxShadow = '0 8px 30px rgba(0, 0, 0, 0.12)';
@@ -233,7 +251,7 @@ export default function CategoriesPageComponent() {
                 </p>
                 
                 {/* Browse Button */}
-                <Link href={`/shop?category=${encodeURIComponent(category.name)}`}>
+                <Link href={`${basePath}/shop?category=${encodeURIComponent(category.name)}`}>
                   <Button
                     variant="primary"
                     size="medium"
@@ -287,7 +305,7 @@ export default function CategoriesPageComponent() {
                   </p>
                 </div>
                 
-                <Link href={`/shop?category=${encodeURIComponent(category.name)}`}>
+                <Link href={`${basePath}/shop?category=${encodeURIComponent(category.name)}`}>
                   <Button variant="outline" size="medium">
                     View All
                   </Button>
@@ -346,12 +364,12 @@ export default function CategoriesPageComponent() {
             justifyContent: 'center',
             flexWrap: 'wrap'
           }}>
-            <Link href="/shop">
+            <Link href={`${basePath}/shop`}>
               <Button variant="primary" size="large">
                 Browse All Products
               </Button>
             </Link>
-            <Link href="/">
+            <Link href={basePath || '/'}>
               <Button variant="outline" size="large">
                 Back to Home
               </Button>

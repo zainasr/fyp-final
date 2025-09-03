@@ -6,9 +6,28 @@ import { useParams } from 'next/navigation';
 import { usePreviewTheme } from '../../context/PreviewThemeProvider';
 import Button from '../Button';
 
+// Function to detect if we're on a subdomain
+function isSubdomain(): boolean {
+  if (typeof window === 'undefined') return false;
+  const hostname = window.location.hostname;
+  const cleanHostname = hostname.replace(/^www\./, '');
+  
+  // Check if it's the main domain
+  if (cleanHostname === 'livewebify.app' || cleanHostname === 'localhost:3000' || cleanHostname === 'localhost') {
+    return false;
+  }
+  
+  // Check if it has subdomain structure
+  const parts = cleanHostname.split('.');
+  return parts.length >= 3;
+}
+
 export default function AboutPageComponent() {
   const { theme } = usePreviewTheme();
   const { storename } = useParams();
+  
+  // Set basePath based on whether we're on a subdomain or not
+  const basePath = isSubdomain() ? '' : `/${storename}/preview`;
 
   const teamMembers = theme.content?.about?.teamMembers || [
     {
@@ -444,12 +463,12 @@ export default function AboutPageComponent() {
             justifyContent: 'center',
             flexWrap: 'wrap'
           }}>
-            <Link href={`/${storename}/preview/shop`}>
+            <Link href={`${basePath}/shop`}>
               <Button variant="primary" size="large">
                 Browse Products
               </Button>
             </Link>
-            <Link href={`/${storename}/preview/categories`}>
+            <Link href={`${basePath}/categories`}>
               <Button variant="outline" size="large">
                 View Categories
               </Button>
