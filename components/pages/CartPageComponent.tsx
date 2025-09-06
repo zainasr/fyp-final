@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useCart } from '../../context/CartContext';
@@ -13,12 +13,11 @@ export default function CartPageComponent() {
   const params = useParams();
   const storeName = params.storename as string;
   const baseUrl = `/${storeName}/preview`;
+  const [checkingOut, setCheckingOut] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
   
   const totalPrice = getTotalPrice();
   const totalItems = getTotalItems();
-  const shipping = totalPrice > 100 ? 0 : 9.99;
-  const tax = totalPrice * 0.08; // 8% tax
-  const finalTotal = totalPrice + shipping + tax;
   
   const handleQuantityChange = (productId: string, newQuantity: number) => {
     if (newQuantity < 1) {
@@ -27,6 +26,38 @@ export default function CartPageComponent() {
       updateQuantity(productId, newQuantity);
     }
   };
+
+  async function handleCheckout() {
+    try {
+      setCheckingOut(true);
+      setCheckoutError(null);
+
+      const payload = {
+        items: items.map((i) => ({
+          name: i.product.name,
+          quantity: i.quantity,
+          unit_amount: Math.round(Number(i.product.price) * 100),
+          image: i.product.image,
+          product_id: i.product.id
+        }))
+      };
+
+      const res = await fetch(`/api/stores/by-name/${storeName}/checkout/session`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || 'Failed to start checkout');
+      }
+      window.location.href = data.url as string;
+    } catch (e: any) {
+      setCheckoutError(e.message);
+    } finally {
+      setCheckingOut(false);
+    }
+  }
 
   if (items.length === 0) {
     return (
@@ -361,39 +392,6 @@ export default function CartPageComponent() {
                 <span style={{ color: theme.categoryCard.descriptionColor }}>Subtotal ({totalItems} items)</span>
                 <span style={{ fontWeight: theme.sizing.fontWeights.semibold }}>${totalPrice.toFixed(2)}</span>
               </div>
-              
-              <div style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center'
-              }}>
-                <span style={{ color: theme.categoryCard.descriptionColor }}>Shipping</span>
-                <span style={{ fontWeight: theme.sizing.fontWeights.semibold, color: shipping === 0 ? '#28a745' : theme.typography.color }}>
-                  {shipping === 0 ? 'FREE' : `$${shipping.toFixed(2)}`}
-                </span>
-              </div>
-              
-              <div style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center'
-              }}>
-                <span style={{ color: theme.categoryCard.descriptionColor }}>Tax</span>
-                <span style={{ fontWeight: theme.sizing.fontWeights.semibold }}>${tax.toFixed(2)}</span>
-              </div>
-              
-              {totalPrice < 100 && (
-                <div style={{
-                  padding: theme.sizing.spacing.sm,
-                  backgroundColor: '#fff3cd',
-                  border: '1px solid #ffeaa7',
-                  borderRadius: theme.card.borderRadius,
-                  fontSize: theme.sizing.textSizes.sm,
-                  color: '#856404'
-                }}>
-                  💡 Add ${(100 - totalPrice).toFixed(2)} more for free shipping!
-                </div>
-              )}
             </div>
             
             <div style={{
@@ -418,7 +416,7 @@ export default function CartPageComponent() {
                   fontWeight: theme.sizing.fontWeights.bold,
                   color: theme.categoryCard.titleColor
                 }}>
-                  ${finalTotal.toFixed(2)}
+                  ${totalPrice.toFixed(2)}
                 </span>
               </div>
             </div>
@@ -428,11 +426,12 @@ export default function CartPageComponent() {
               flexDirection: 'column',
               gap: theme.sizing.spacing.md
             }}>
-              <Link href={`${baseUrl}/checkout`}>
-                <Button variant="primary" size="large">
-                  Proceed to Checkout
-                </Button>
-              </Link>
+              <Button variant="primary" size="large" onClick={handleCheckout} disabled={checkingOut}>
+                {checkingOut ? 'Redirecting…' : 'Proceed to Checkout'}
+              </Button>
+              {checkoutError && (
+                <div style={{ color: '#dc3545', fontSize: theme.sizing.textSizes.sm }}>{checkoutError}</div>
+              )}
               <Link href={`${baseUrl}/shop`}>
                 <Button variant="outline" size="medium">
                   Continue Shopping
