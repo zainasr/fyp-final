@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+
 interface Store {
   id: number;
   name: string;
@@ -12,40 +14,126 @@ interface AdminPaymentsProps {
   store: Store;
 }
 
-export default function AdminPayments({ storeId, store }: AdminPaymentsProps) {
+export default function AdminPayments({ storeId }: AdminPaymentsProps) {
+  const [loading, setLoading] = useState(true);
+  const [connecting, setConnecting] = useState(false);
+  const [managing, setManaging] = useState(false);
+  const [connected, setConnected] = useState(false);
+  const [accountId, setAccountId] = useState<string | null>(null);
+  const [detailsSubmitted, setDetailsSubmitted] = useState<boolean>(false);
+  const [chargesEnabled, setChargesEnabled] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function fetchStatus() {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/stores/${storeId}/payments/stripe/status`, { cache: 'no-store' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to load status');
+      setConnected(Boolean(data.connected));
+      setAccountId(data.stripe_account_id || null);
+      setDetailsSubmitted(Boolean(data.details_submitted));
+      setChargesEnabled(Boolean(data.charges_enabled));
+    } catch (e: any) {
+      setError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    fetchStatus();
+    
+  }, [storeId]);
+
+  async function handleConnect() {
+    setConnecting(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/stores/${storeId}/payments/stripe/connect`, { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to initiate Stripe onboarding');
+      if (data.onboarding_url) {
+        window.location.href = data.onboarding_url;
+      }
+    } catch (e: any) {
+      setError(e.message);
+    } finally {
+      setConnecting(false);
+    }
+  }
+
+  async function handleManage() {
+    setManaging(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/stores/${storeId}/payments/stripe/login-link`, { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to get Stripe link');
+      if (data.url) {
+        window.open(data.url, '_blank');
+      }
+    } catch (e: any) {
+      setError(e.message);
+    } finally {
+      setManaging(false);
+    }
+  }
+
+  const showIncomplete = connected && (!detailsSubmitted || !chargesEnabled);
+
   return (
     <div className="space-y-6">
+      {storeId}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Payment Methods</h1>
-          <p className="text-gray-600">Configure payment gateways and methods for your store</p>
+          <p className="text-gray-600">Configure payment processing for your store</p>
         </div>
-        <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
-          Add Payment Method
-        </button>
       </div>
 
-      <div className="bg-white rounded-lg shadow border p-8">
-        <div className="text-center">
-          <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-            </svg>
+      <div className="bg-white rounded-lg shadow border p-6">
+        {loading ? (
+          <div className="text-gray-600">Loading payment status...</div>
+        ) : (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-medium text-gray-900">Stripe Connect (Express)</h3>
+                <p className="text-gray-600 text-sm">
+                  {connected ? 'Your store is connected to Stripe.' : 'Connect your store to Stripe to accept payments.'}
+                </p>
+                {accountId && (
+                  <p className="text-gray-500 text-xs mt-1">Account: {accountId}</p>
+                )}
+                {showIncomplete && (
+                  <p className="text-red-600 text-sm mt-2">Onboarding not completed. Click "Connect with Stripe" to resume onboarding.</p>
+                )}
+              </div>
+              <div className="flex items-center gap-3">
+                {connected && !showIncomplete ? (
+                  <button
+                    onClick={handleManage}
+                    disabled={managing}
+                    className="bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-black transition-colors disabled:opacity-50"
+                  >
+                    {managing ? 'Opening…' : 'Manage in Stripe'}
+                  </button>
+                ) : (
+                  <button
+                    onClick={handleConnect}
+                    disabled={connecting}
+                    className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                  >
+                    {connecting ? 'Connecting…' : 'Connect with Stripe'}
+                  </button>
+                )}
+              </div>
+            </div>
+            {error && <div className="text-red-600 text-sm">{error}</div>}
           </div>
-          <h3 className="text-lg font-medium text-gray-900 mb-2">Payment Methods Management</h3>
-          <p className="text-gray-600 mb-6">This section will allow you to configure payment processing for your store.</p>
-          <div className="text-sm text-gray-500">
-            <p>Features coming soon:</p>
-            <ul className="mt-2 space-y-1">
-              <li>• Configure Square payment gateway</li>
-              <li>• Enable Google Pay and Apple Pay</li>
-              <li>• Set up credit card processing</li>
-              <li>• Manage payment method settings</li>
-              <li>• View payment analytics and fees</li>
-              <li>• Handle payment disputes and refunds</li>
-            </ul>
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );
