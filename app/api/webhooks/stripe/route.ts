@@ -1,12 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getStripe } from "@/lib/stripe";
 import { query, queryOne } from "@/lib/database";
+// import logger from "@/lib/logger";
 
 export const dynamic = "force-dynamic";
 
 function textBodyToBuffer(text: string): Buffer {
   return Buffer.from(text || "", "utf-8");
 }
+const allowedDomains = [
+  'livewebify.app',
+  '.livewebify.app', // For subdomains
+];
 
 async function ensureProductNumericId(
   storeId: number,
@@ -72,6 +77,13 @@ export async function POST(request: NextRequest) {
     if (!sig) {
       return NextResponse.json({ error: "Missing signature" }, { status: 400 });
     }
+    const domain = request.headers.get('host');
+    if (!allowedDomains.some(allowed => domain?.endsWith(allowed))) {
+      return NextResponse.json(
+        { error: 'Invalid domain' },
+        { status: 403 }
+      );
+    }
 
     const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
     if (!webhookSecret) {
@@ -82,6 +94,7 @@ export async function POST(request: NextRequest) {
     }
 
     const rawBody = await request.text();
+    console.log("rawBody ->", rawBody);
     let event: any;
     try {
       event = stripe.webhooks.constructEvent(
@@ -244,6 +257,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ received: true });
   } catch (error: any) {
     console.error("Stripe webhook error", error);
+    // logger.error('Stripe webhook error', {
+    //   error,
+    //   timestamp: new Date().toISOString(),
+    //   headers: Object.fromEntries(request.headers),
+    // });
     return NextResponse.json(
       { error: "Webhook handler failed" },
       { status: 500 }

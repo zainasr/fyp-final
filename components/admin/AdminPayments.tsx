@@ -85,7 +85,7 @@ export default function AdminPayments({ storeId }: AdminPaymentsProps) {
 
   return (
     <div className="space-y-6">
-      {storeId}
+      
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Payment Methods</h1>

@@ -34,7 +34,7 @@ export interface HeroStyles {
   backgroundImage: string;
   minHeight: string;
   padding: string;
-  textAlign: 'left' | 'center' | 'right';
+  textAlign: "left" | "center" | "right";
   color: string;
 }
 
@@ -50,7 +50,7 @@ export interface FooterStyles {
   backgroundColor: string;
   color: string;
   padding: string;
-  textAlign: 'left' | 'center' | 'right';
+  textAlign: "left" | "center" | "right";
   borderTop: string;
 }
 
@@ -111,11 +111,11 @@ export interface SizingConfig {
     base: string;
     lg: string;
     xl: string;
-    '2xl': string;
-    '3xl': string;
-    '4xl': string;
-    '5xl': string;
-    '6xl': string;
+    "2xl": string;
+    "3xl": string;
+    "4xl": string;
+    "5xl": string;
+    "6xl": string;
     heroTitle: string;
     heroSubtitle: string;
     sectionTitle: string;
@@ -141,8 +141,8 @@ export interface SizingConfig {
     md: string;
     lg: string;
     xl: string;
-    '2xl': string;
-    '3xl': string;
+    "2xl": string;
+    "3xl": string;
     containerPadding: string;
   };
 }

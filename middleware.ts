@@ -19,7 +19,8 @@ const publicRoutes = [
   '/api/auth/logout',
   '/api/auth/me',
   '/api/generate-theme',
-  '/api/stores/by-name'
+  '/api/stores/by-name',
+  '/api/webhooks/stripe'
 ];
 
 // Function to extract subdomain from hostname
@@ -53,14 +54,26 @@ export async function middleware(request: NextRequest) {
     // This allows store.livewebify.app to serve content from /[storename]/preview
     
     // Allow static files and Next.js internal routes
+
+    if (pathname.startsWith('/api/webhooks/stripe')) {
+      const sig = request.headers.get('stripe-signature');
+      if (!sig) {
+        return NextResponse.json(
+          { error: 'Missing signature' },
+          { status: 400 }
+        );
+      }
+      return NextResponse.next();
+    }
     if (pathname.startsWith('/_next') || 
         pathname.startsWith('/favicon') ||
         pathname.includes('.') ||
         pathname.startsWith('/api/')) {
       return NextResponse.next();
     }
-    
-    // Validate store exists by making internal API call
+
+
+   
     try {
       const storeValidationUrl = new URL(`/api/stores/by-name/${subdomain}`, request.url);
       const storeResponse = await fetch(storeValidationUrl.toString(), {

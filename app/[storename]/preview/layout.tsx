@@ -30,14 +30,15 @@ async function getStoreData(storeName: string): Promise<StoreData | null> {
 }
 
 export async function generateMetadata(
-  { params }: { params: { storename: string } }
+  { params }: { params: Promise<{ storename: string }> }
 ): Promise<Metadata> {
-  const storeData = await getStoreData(params.storename);
+  const { storename } = await params;
+  const storeData = await getStoreData(storename);
   
   if (!storeData) {
     return {
-      title: `${params.storename} - Preview`,
-      description: `Preview of ${params.storename} store`
+      title: `${storename} - Preview`,
+      description: `Preview of ${storename} store`
     };
   }
   

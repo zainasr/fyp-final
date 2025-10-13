@@ -1,6 +1,22 @@
+// app/[storename]/checkout/cancel/page.tsx
+'use client';
+
 import Link from 'next/link';
+import { useParams } from 'next/navigation';
 
 export default function CancelPage() {
+  const params = useParams();
+  const storeName = params.storename as string;
+  
+  // Get current hostname to determine if we're on localhost or production
+  const isLocalhost = typeof window !== 'undefined' && 
+    (window.location.hostname === 'localhost' || window.location.hostname === 'localhost:3000');
+  
+  // Build the store URL
+  const storeUrl = isLocalhost 
+    ? `/${storeName}/preview` // Local development
+    : `/`; // On subdomain, just go to root
+
   return (
     <div className="min-h-[60vh] flex items-center justify-center p-8">
       <div className="max-w-md w-full bg-white rounded-lg shadow border p-8 text-center">
@@ -11,8 +27,10 @@ export default function CancelPage() {
         </div>
         <h1 className="text-2xl font-semibold text-gray-900 mb-2">Payment canceled</h1>
         <p className="text-gray-600 mb-6">Your payment was canceled. You can return to your cart and try again.</p>
-        <Link href="/" className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-gray-900 text-white hover:bg-black transition-colors">Go to home</Link>
+        <Link href={storeUrl} className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-gray-900 text-white hover:bg-black transition-colors">
+          Return to store
+        </Link>
       </div>
     </div>
   );
-} 
+}
