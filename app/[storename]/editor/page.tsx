@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
-
 import { EditorThemeProvider, useEditorTheme } from '../../../context/EditorThemeProvider';
 import ThemeSidebar from '../../../components/ThemeSidebar';
 import Theme2Sidebar from '../../../components/Theme2Sidebar';
@@ -17,9 +16,6 @@ interface StoreData {
   store_name: string;
   display_name: string;
   description: string;
-
-
-
   theme_version?: number;
   theme?: ThemeConfig;
 }
@@ -211,7 +207,6 @@ function EditorContent({ storeName }: { storeName: string }) {
     </div>
   );
 }
-
 
 export default function EditorPage() {
   const params = useParams();

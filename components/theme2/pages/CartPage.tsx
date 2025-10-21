@@ -10,7 +10,7 @@ import Button from '@/components/Button';
 
 export default function CartPage() {
   const { theme: rawTheme, loading, error } = usePreviewTheme();
-  const theme = rawTheme as unknown as import('../types/styles').Theme2;
+  const theme = rawTheme as import('../types/styles').Theme2;
   const { items, removeFromCart, updateQuantity, clearCart, getTotalPrice, getTotalItems } = useCart();
   const params = useParams();
   const storeName = params.storename as string;
