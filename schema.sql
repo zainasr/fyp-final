@@ -19,6 +19,7 @@ CREATE TABLE stores (
   store_name VARCHAR(255) UNIQUE NOT NULL,
   display_name VARCHAR(255) NOT NULL,
   description TEXT,
+  theme_version INT DEFAULT 1,
   domain VARCHAR(255),
   is_active BOOLEAN DEFAULT TRUE,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -26,6 +27,7 @@ CREATE TABLE stores (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   INDEX idx_user_id (user_id),
   INDEX idx_store_name (store_name),
+  INDEX idx_theme_version (theme_version),
   INDEX idx_is_active (is_active)
 );
 
@@ -33,12 +35,14 @@ CREATE TABLE stores (
 CREATE TABLE store_themes (
   id INT AUTO_INCREMENT PRIMARY KEY,
   store_id INT NOT NULL,
+  theme_version INT DEFAULT 1,
   theme_data JSON NOT NULL,
   is_active BOOLEAN DEFAULT TRUE,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (store_id) REFERENCES stores(id) ON DELETE CASCADE,
   INDEX idx_store_id (store_id),
+  INDEX idx_theme_version (theme_version),
   INDEX idx_is_active (is_active)
 );
 

@@ -21,6 +21,7 @@ function CreateStoreContent() {
   const [description, setDescription] = useState('');
   const [primaryColor, setPrimaryColor] = useState('#007bff');
   const [secondaryColor, setSecondaryColor] = useState('#6c757d');
+  const [themeVersion, setThemeVersion] = useState<number>(1);
   const [loading, setLoading] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -137,7 +138,7 @@ function CreateStoreContent() {
       const themeRes = await fetch('/api/generate-theme', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ storeName, description, primaryColor, secondaryColor })
+        body: JSON.stringify({ storeName, description, primaryColor, secondaryColor, themeVersion })
       });
       const themeData = await themeRes.json();
       if (!themeRes.ok) {
@@ -158,7 +159,8 @@ function CreateStoreContent() {
         body: JSON.stringify({
           name: storeName.trim().toLowerCase().replace(/[^a-z0-9]/g, '-'),
           description: description.trim(),
-          theme: themeData.theme
+          theme: themeData.theme,
+          themeVersion: themeVersion
         })
       });
 
@@ -395,6 +397,47 @@ function CreateStoreContent() {
                       className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200 text-gray-900 resize-none"
                       placeholder="Describe your store and what makes it unique"
                     />
+                  </div>
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-semibold text-gray-900">Theme Selection</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div 
+                        onClick={() => setThemeVersion(1)}
+                        className={`cursor-pointer border-2 rounded-xl p-4 transition-all duration-200 ${
+                          themeVersion === 1 
+                            ? 'border-indigo-600 bg-indigo-50' 
+                            : 'border-gray-300 bg-white hover:border-gray-400'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between mb-2">
+                          <h4 className="text-md font-semibold text-gray-900">Theme 1 - Classic</h4>
+                          {themeVersion === 1 && (
+                            <svg className="w-5 h-5 text-indigo-600" fill="currentColor" viewBox="0 0 20 20">
+                              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                            </svg>
+                          )}
+                        </div>
+                        <p className="text-sm text-gray-600">Modern and versatile theme with customizable components</p>
+                      </div>
+                      <div 
+                        onClick={() => setThemeVersion(2)}
+                        className={`cursor-pointer border-2 rounded-xl p-4 transition-all duration-200 ${
+                          themeVersion === 2 
+                            ? 'border-indigo-600 bg-indigo-50' 
+                            : 'border-gray-300 bg-white hover:border-gray-400'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between mb-2">
+                          <h4 className="text-md font-semibold text-gray-900">Theme 2 - Luxury</h4>
+                          {themeVersion === 2 && (
+                            <svg className="w-5 h-5 text-indigo-600" fill="currentColor" viewBox="0 0 20 20">
+                              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                            </svg>
+                          )}
+                        </div>
+                        <p className="text-sm text-gray-600">Elegant luxury design with premium styling and layouts</p>
+                      </div>
+                    </div>
                   </div>
                   <div className="space-y-4">
                     <h3 className="text-lg font-semibold text-gray-900">Color Scheme</h3>

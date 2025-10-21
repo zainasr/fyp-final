@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { defaultTheme } from '../../../config/defaultTheme';
+import { theme2Config } from '../../../components/theme2/config/theme2Config';
 
-const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
+const OPENAI_ENDPOINT = 'https://api.openai.com/v1/chat/completions';
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { storeName, description, primaryColor, secondaryColor } = body || {};
+    const { storeName, description, primaryColor, secondaryColor, themeVersion = 1 } = body || {};
 
     if (!process.env.OPENAI_API_KEY) {
       return NextResponse.json({ error: 'Missing OPENAI_API_KEY' }, { status: 500 });
@@ -16,55 +17,55 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'storeName and description are required' }, { status: 400 });
     }
 
+    // Select the base theme configuration based on themeVersion
+    const baseTheme = themeVersion === 2 ? theme2Config : defaultTheme;
+    const themeName = themeVersion === 2 ? 'Theme 2 (Luxury)' : 'Theme 1 (Classic)';
+
     const userPreferences = {
       storeName,
       description,
       colors: { primaryColor, secondaryColor },
+      themeVersion,
     };
 
     const prompt = `You are a theme generator for a Next.js e-commerce template.\n` +
       `Input: store name, description, and color preferences.\n` +
+      `Selected theme: ${themeName}\n` +
       `Task: Return ONLY a valid JSON object conforming to the following TypeScript shape (no backticks, no prose):\n` +
-      `ThemeConfig = ${JSON.stringify(defaultTheme, null, 2)}\n` +
+      `ThemeConfig = ${JSON.stringify(baseTheme, null, 2)}\n` +
       `Modify copy and brand in content to reflect the store name and description.\n` +
       `Use provided color preferences where sensible for navbar, button, accents.\n` +
       `Ensure the object is strictly JSON.\n` +
       `User input: ${JSON.stringify(userPreferences)}`;
 
-    const geminiPayload = {
-      contents: [
+    const openaiPayload = {
+      model: "gpt-4",
+      messages: [
         {
-          parts: [
-            { text: prompt }
-          ]
+          role: "user",
+          content: prompt
         }
       ]
     };
 
-    // Debug logs for visibility in server console
-    console.log('[generate-theme] Prompt to Gemini =>');
-    console.log(prompt);
-    console.log('[generate-theme] Request payload to Gemini =>');
-    console.log(JSON.stringify(geminiPayload, null, 2));
-
-    const res = await fetch(`${GEMINI_ENDPOINT}?key=${process.env.OPENAI_API_KEY}`, {
+    const res = await fetch(OPENAI_ENDPOINT, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`
       },
-      body: JSON.stringify(geminiPayload)
+      body: JSON.stringify(openaiPayload)
     });
 
     if (!res.ok) {
       const errText = await res.text();
-      return NextResponse.json({ error: 'Gemini request failed', details: errText }, { status: 502 });
+      console.error('[generate-theme] OpenAI API Error:', res.status, res.statusText);
+      console.error('[generate-theme] Error details:', errText);
+      return NextResponse.json({ error: 'OpenAI request failed', details: errText }, { status: 502 });
     }
 
     const data = await res.json();
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
-
-    console.log('[generate-theme] Raw Gemini response text =>');
-    console.log(text);
+    const text = data?.choices?.[0]?.message?.content ?? '';
 
     // Helper to extract first valid JSON object from arbitrary text
     const extractFirstJsonObject = (input: string): string | null => {
@@ -117,6 +118,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ theme: parsed }, { status: 200 });
   } catch (error: any) {
+    console.error('[generate-theme] Unexpected error:', error);
     return NextResponse.json({ error: 'Unexpected error', details: error?.message }, { status: 500 });
   }
 }

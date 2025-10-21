@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { name, description, theme } = body;
+    const { name, description, theme, themeVersion = 1 } = body;
 
     if (!name || !theme) {
       return NextResponse.json(
@@ -71,8 +71,8 @@ export async function POST(request: NextRequest) {
 
     // Create the store
     const result = await query(
-      'INSERT INTO stores (user_id, store_name, display_name, description) VALUES (?, ?, ?, ?)',
-      [user.id, name, name, description || '']
+      'INSERT INTO stores (user_id, store_name, display_name, description, theme_version) VALUES (?, ?, ?, ?, ?)',
+      [user.id, name, name, description || '', themeVersion]
     );
 
     const storeId = (result as any).insertId;
@@ -99,8 +99,8 @@ export async function POST(request: NextRequest) {
     }
 
     await query(
-      'INSERT INTO store_themes (store_id, theme_data) VALUES (?, ?)',
-      [storeId, themeData]
+      'INSERT INTO store_themes (store_id, theme_version, theme_data) VALUES (?, ?, ?)',
+      [storeId, themeVersion, themeData]
     );
 
     // Insert default categories and create a mapping
@@ -124,7 +124,7 @@ export async function POST(request: NextRequest) {
 
     // Get the created store with theme
     const createdStore = await query(
-      `SELECT s.*, st.theme_data
+      `SELECT s.*, st.theme_data, st.theme_version as store_theme_version
        FROM stores s
        LEFT JOIN store_themes st ON s.id = st.store_id
        WHERE s.id = ?`,

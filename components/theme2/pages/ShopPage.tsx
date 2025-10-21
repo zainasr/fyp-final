@@ -5,13 +5,13 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
 import { usePreviewTheme } from '@/context/PreviewThemeProvider';
-import { theme2Config } from '../config/theme2Config';
 import Button from '@/components/Button';
 import ProductCard from '@/components/ProductCard';
 import ProductCardSkeleton from '@/components/ProductCardSkeleton';
 
 export default function ShopPage() {
-  const { theme, loading, error } = usePreviewTheme();
+  const { theme: rawTheme, loading, error } = usePreviewTheme();
+  const theme = rawTheme as import('../types/styles').Theme2;
   const params = useParams();
   const searchParams = useSearchParams();
   const storeName = params.storename as string;
@@ -129,17 +129,17 @@ export default function ShopPage() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: theme2Config.visuals.colors.background.main
+        backgroundColor: theme.visuals.colors.background.main
       }}>
         <div style={{
           textAlign: 'center',
-          color: theme2Config.visuals.colors.text.secondary
+          color: theme.visuals.colors.text.secondary
         }}>
           <div style={{
             width: '40px',
             height: '40px',
-            border: `4px solid ${theme2Config.visuals.colors.brand.secondary}`,
-            borderTop: `4px solid ${theme2Config.visuals.colors.brand.primary}`,
+            border: `4px solid ${theme.visuals.colors.brand.secondary}`,
+            borderTop: `4px solid ${theme.visuals.colors.brand.primary}`,
             borderRadius: '50%',
             animation: 'spin 1s linear infinite',
             margin: '0 auto 1rem'
@@ -164,22 +164,22 @@ export default function ShopPage() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: theme2Config.visuals.colors.background.main
+        backgroundColor: theme.visuals.colors.background.main
       }}>
         <div style={{
           textAlign: 'center',
-          padding: theme2Config.components.card.padding,
-          backgroundColor: theme2Config.visuals.colors.background.main,
-          borderRadius: theme2Config.visuals.effects.radius.large,
-          boxShadow: theme2Config.visuals.effects.shadows.medium
+          padding: theme.components.card.padding,
+          backgroundColor: theme.visuals.colors.background.main,
+          borderRadius: theme.visuals.effects.radius.large,
+          boxShadow: theme.visuals.effects.shadows.medium
         }}>
           <h1 style={{
-            fontSize: theme2Config.visuals.typography.sizes.title,
+            fontSize: theme.visuals.typography.sizes.title,
             marginBottom: '1rem',
-            color: theme2Config.visuals.colors.state.error
+            color: theme.visuals.colors.state.error
           }}>Error</h1>
           <p style={{
-            color: theme2Config.visuals.colors.text.secondary,
+            color: theme.visuals.colors.text.secondary,
             marginBottom: '1.5rem'
           }}>{error || dataError}</p>
           <Link href={`/${storeName}/preview`}>
@@ -194,49 +194,49 @@ export default function ShopPage() {
 
   return (
     <div style={{
-      backgroundColor: theme2Config.visuals.colors.background.main,
+      backgroundColor: theme.visuals.colors.background.main,
       minHeight: '100vh'
     }}>
       {/* Hero Section */}
       <section style={{
-        background: theme2Config.visuals.colors.background.dark,
-        color: theme2Config.visuals.colors.text.inverse,
-        padding: theme2Config.layout.section.padding.top,
+        background: theme.visuals.colors.background.dark,
+        color: theme.visuals.colors.text.inverse,
+        padding: theme.layout.section.padding.top,
         textAlign: 'center'
       }}>
         <div style={{
-          maxWidth: theme2Config.layout.container.maxWidth,
+          maxWidth: theme.layout.container.maxWidth,
           margin: '0 auto',
-          padding: theme2Config.layout.container.padding
+          padding: theme.layout.container.padding
         }}>
           <h1 style={{
-            fontSize: theme2Config.visuals.typography.sizes.title,
+            fontSize: theme.visuals.typography.sizes.title,
             marginBottom: '1rem'
           }}>
-            {theme2Config.content.shop.heroTitle}
+            {theme.content.shop.heroTitle}
           </h1>
           <p style={{
-            fontSize: theme2Config.visuals.typography.sizes.subtitle,
+            fontSize: theme.visuals.typography.sizes.subtitle,
             opacity: 0.9
           }}>
-            {theme2Config.content.shop.heroSubtitle}
+            {theme.content.shop.heroSubtitle}
           </p>
         </div>
       </section>
 
       {/* Filters Section */}
       <section style={{
-        padding: theme2Config.layout.section.padding.horizontal,
-        backgroundColor: theme2Config.visuals.colors.background.main,
-        borderBottom: `1px solid ${theme2Config.visuals.colors.text.secondary}`,
-        position: theme2Config.pages.shop.filters.position === 'top' ? 'sticky' : 'relative',
+        padding: theme.layout.section.padding.horizontal,
+        backgroundColor: theme.visuals.colors.background.main,
+        borderBottom: `1px solid ${theme.visuals.colors.text.secondary}`,
+        position: theme.pages.shop.filters.position === 'top' ? 'sticky' : 'relative',
         top: 0,
         zIndex: 10
       }}>
         <div style={{
-          maxWidth: theme2Config.layout.container.maxWidth,
+          maxWidth: theme.layout.container.maxWidth,
           margin: '0 auto',
-          padding: theme2Config.layout.container.padding
+          padding: theme.layout.container.padding
         }}>
           {/* Search Bar */}
           <input
@@ -246,10 +246,10 @@ export default function ShopPage() {
             onChange={(e) => handleSearch(e.target.value)}
             style={{
               width: '100%',
-              height: theme2Config.components.input.height,
-              padding: theme2Config.components.input.padding,
-              border: theme2Config.components.input.border,
-              borderRadius: theme2Config.visuals.effects.radius.medium,
+              height: theme.components.input.height,
+              padding: theme.components.input.padding,
+              border: theme.components.input.border,
+              borderRadius: theme.visuals.effects.radius.medium,
               marginBottom: '1rem'
             }}
           />
@@ -272,16 +272,16 @@ export default function ShopPage() {
                   key={category}
                   onClick={() => handleCategoryFilter(category)}
                   style={{
-                    padding: theme2Config.components.button.sizes.medium.padding,
-                    fontSize: theme2Config.components.button.sizes.medium.fontSize,
+                    padding: theme.components.button.sizes.medium.padding,
+                    fontSize: theme.components.button.sizes.medium.fontSize,
                     background: selectedCategory === category 
-                      ? theme2Config.components.button.variants.primary.background
-                      : theme2Config.components.button.variants.secondary.background,
+                      ? theme.components.button.variants.primary.background
+                      : theme.components.button.variants.secondary.background,
                     color: selectedCategory === category 
-                      ? theme2Config.components.button.variants.primary.color
-                      : theme2Config.components.button.variants.secondary.color,
-                    border: theme2Config.components.button.variants.secondary.border,
-                    borderRadius: theme2Config.visuals.effects.radius.medium,
+                      ? theme.components.button.variants.primary.color
+                      : theme.components.button.variants.secondary.color,
+                    border: theme.components.button.variants.secondary.border,
+                    borderRadius: theme.visuals.effects.radius.medium,
                     cursor: 'pointer'
                   }}
                 >
@@ -295,10 +295,10 @@ export default function ShopPage() {
               value={sortBy}
               onChange={(e) => handleSort(e.target.value)}
               style={{
-                height: theme2Config.components.input.height,
-                padding: theme2Config.components.input.padding,
-                border: theme2Config.components.input.border,
-                borderRadius: theme2Config.visuals.effects.radius.medium
+                height: theme.components.input.height,
+                padding: theme.components.input.padding,
+                border: theme.components.input.border,
+                borderRadius: theme.visuals.effects.radius.medium
               }}
             >
               <option value="featured">Featured</option>
@@ -312,17 +312,17 @@ export default function ShopPage() {
 
       {/* Products Grid */}
       <section style={{
-        padding: theme2Config.layout.section.padding.top,
-        backgroundColor: theme2Config.visuals.colors.background.main
+        padding: theme.layout.section.padding.top,
+        backgroundColor: theme.visuals.colors.background.main
       }}>
         <div style={{
-          maxWidth: theme2Config.layout.container.maxWidth,
+          maxWidth: theme.layout.container.maxWidth,
           margin: '0 auto',
-          padding: theme2Config.layout.container.padding
+          padding: theme.layout.container.padding
         }}>
           {/* Results Count */}
           <p style={{
-            color: theme2Config.visuals.colors.text.secondary,
+            color: theme.visuals.colors.text.secondary,
             marginBottom: '2rem'
           }}>
             Showing {filteredProducts.length} product{filteredProducts.length !== 1 ? 's' : ''}
@@ -333,8 +333,8 @@ export default function ShopPage() {
           {dataLoading ? (
             <div style={{
               display: 'grid',
-              gridTemplateColumns: `repeat(${theme2Config.pages.shop.products.grid.columns}, 1fr)`,
-              gap: theme2Config.pages.shop.products.grid.gap
+              gridTemplateColumns: `repeat(${theme.pages.shop.products.grid.columns}, 1fr)`,
+              gap: theme.pages.shop.products.grid.gap
             }}>
               {Array.from({ length: 6 }).map((_, index) => (
                 <ProductCardSkeleton key={index} />
@@ -343,8 +343,8 @@ export default function ShopPage() {
           ) : filteredProducts.length > 0 ? (
             <div style={{
               display: 'grid',
-              gridTemplateColumns: `repeat(${theme2Config.pages.shop.products.grid.columns}, 1fr)`,
-              gap: theme2Config.pages.shop.products.grid.gap
+              gridTemplateColumns: `repeat(${theme.pages.shop.products.grid.columns}, 1fr)`,
+              gap: theme.pages.shop.products.grid.gap
             }}>
               {filteredProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
@@ -353,17 +353,17 @@ export default function ShopPage() {
           ) : (
             <div style={{
               textAlign: 'center',
-              padding: theme2Config.components.card.padding,
-              backgroundColor: theme2Config.visuals.colors.background.alt,
-              borderRadius: theme2Config.visuals.effects.radius.large
+              padding: theme.components.card.padding,
+              backgroundColor: theme.visuals.colors.background.alt,
+              borderRadius: theme.visuals.effects.radius.large
             }}>
               <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🔍</div>
               <h3 style={{
-                fontSize: theme2Config.visuals.typography.sizes.heading,
+                fontSize: theme.visuals.typography.sizes.heading,
                 marginBottom: '1rem'
               }}>No products found</h3>
               <p style={{
-                color: theme2Config.visuals.colors.text.secondary,
+                color: theme.visuals.colors.text.secondary,
                 marginBottom: '2rem'
               }}>Try adjusting your filters or search terms</p>
               <Button
@@ -384,7 +384,7 @@ export default function ShopPage() {
       {/* Back to Top Button */}
       <div style={{
         textAlign: 'center',
-        padding: theme2Config.layout.section.padding.bottom
+        padding: theme.layout.section.padding.bottom
       }}>
         <Button
           variant="outline"

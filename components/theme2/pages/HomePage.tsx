@@ -5,14 +5,14 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { usePreviewTheme } from '@/context/PreviewThemeProvider';
-import { theme2Config } from '../config/theme2Config';
 import ProductCard from '@/components/ProductCard';
 import ProductCardSkeleton from '@/components/ProductCardSkeleton';
 import CategoryCardSkeleton from '@/components/CategoryCardSkeleton';
 import Button from '@/components/Button';
 
 export default function HomePage() {
-  const { theme, loading, error } = usePreviewTheme();
+  const { theme: rawTheme, loading, error } = usePreviewTheme();
+  const theme = rawTheme as import('../types/styles').Theme2;
   const params = useParams();
   const storeName = params.storename as string;
   
@@ -65,17 +65,17 @@ export default function HomePage() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: theme2Config.visuals.colors.background.main
+        backgroundColor: '#FFFFFF'
       }}>
         <div style={{
           textAlign: 'center',
-          color: theme2Config.visuals.colors.text.secondary
+          color: '#666666'
         }}>
           <div style={{
             width: '40px',
             height: '40px',
-            border: `4px solid ${theme2Config.visuals.colors.brand.secondary}`,
-            borderTop: `4px solid ${theme2Config.visuals.colors.brand.primary}`,
+            border: '4px solid #C9A87D',
+            borderTop: '4px solid #1A1A1A',
             borderRadius: '50%',
             animation: 'spin 1s linear infinite',
             margin: '0 auto 1rem'
@@ -100,22 +100,22 @@ export default function HomePage() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: theme2Config.visuals.colors.background.main
+        backgroundColor: theme.visuals.colors.background.main
       }}>
         <div style={{
           textAlign: 'center',
-          padding: theme2Config.components.card.padding,
-          backgroundColor: theme2Config.visuals.colors.background.main,
-          borderRadius: theme2Config.visuals.effects.radius.large,
-          boxShadow: theme2Config.visuals.effects.shadows.medium
+          padding: theme.components.card.padding,
+          backgroundColor: theme.visuals.colors.background.main,
+          borderRadius: theme.visuals.effects.radius.large,
+          boxShadow: theme.visuals.effects.shadows.medium
         }}>
           <h1 style={{
-            fontSize: theme2Config.visuals.typography.sizes.title,
+            fontSize: theme.visuals.typography.sizes.title,
             marginBottom: '1rem',
-            color: theme2Config.visuals.colors.state.error
+            color: theme.visuals.colors.state.error
           }}>Error</h1>
           <p style={{
-            color: theme2Config.visuals.colors.text.secondary,
+            color: theme.visuals.colors.text.secondary,
             marginBottom: '1.5rem'
           }}>{error || dataError}</p>
           <Link href="/create-store">
@@ -132,33 +132,33 @@ export default function HomePage() {
     <div>
       {/* Hero Section */}
       <section style={{
-        height: theme2Config.pages.home.hero.height,
+        height: theme.pages.home.hero.height,
         background: `linear-gradient(rgba(26,26,26,0.7), rgba(26,26,26,0.7)), url('/images/hero-bg.jpg') center/cover no-repeat`,
         position: 'relative',
-        color: theme2Config.visuals.colors.text.inverse,
+        color: theme.visuals.colors.text.inverse,
         display: 'flex',
         alignItems: 'center'
       }}>
         <div style={{
-          maxWidth: theme2Config.layout.container.maxWidth,
+          maxWidth: theme.layout.container.maxWidth,
           margin: '0 auto',
-          padding: theme2Config.layout.container.padding
+          padding: theme.layout.container.padding
         }}>
           <div style={{
             maxWidth: '600px'
           }}>
             <h1 style={{
-              fontSize: theme2Config.visuals.typography.sizes.title,
-              fontWeight: theme2Config.visuals.typography.weights.bold,
+              fontSize: theme.visuals.typography.sizes.title,
+              fontWeight: theme.visuals.typography.weights.bold,
               marginBottom: '2rem'
             }}>
-              {theme2Config.content.home.heroTitle}
+              {theme.content.home.heroTitle}
             </h1>
             <p style={{
-              fontSize: theme2Config.visuals.typography.sizes.subtitle,
+              fontSize: theme.visuals.typography.sizes.subtitle,
               marginBottom: '3rem'
             }}>
-              {theme2Config.content.home.heroDescription}
+              {theme.content.home.heroDescription}
             </p>
             <div style={{
               display: 'flex',
@@ -181,16 +181,16 @@ export default function HomePage() {
 
       {/* Categories Section */}
       <section style={{
-        padding: theme2Config.layout.section.padding.top,
-        background: theme2Config.visuals.colors.background.alt
+        padding: theme.layout.section.padding.top,
+        background: theme.visuals.colors.background.alt
       }}>
         <div style={{
-          maxWidth: theme2Config.layout.container.maxWidth,
+          maxWidth: theme.layout.container.maxWidth,
           margin: '0 auto',
-          padding: theme2Config.layout.container.padding
+          padding: theme.layout.container.padding
         }}>
           <h2 style={{
-            fontSize: theme2Config.visuals.typography.sizes.heading,
+            fontSize: theme.visuals.typography.sizes.heading,
             textAlign: 'center',
             marginBottom: '3rem'
           }}>Shop by Category</h2>
@@ -198,7 +198,7 @@ export default function HomePage() {
           <div style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-            gap: theme2Config.layout.grid.gap
+            gap: theme.layout.grid.gap
           }}>
             {dataLoading ? (
               Array.from({ length: 3 }).map((_, index) => (
@@ -208,11 +208,11 @@ export default function HomePage() {
               categories.slice(0, 3).map((category, index) => (
                 <Link key={category.id} href={`/${storeName}/preview/shop?category=${category.name}`}>
                   <div style={{
-                    background: theme2Config.components.card.background,
-                    padding: theme2Config.components.card.padding,
-                    borderRadius: theme2Config.visuals.effects.radius.medium,
+                    background: theme.components.card.background,
+                    padding: theme.components.card.padding,
+                    borderRadius: theme.visuals.effects.radius.medium,
                     textAlign: 'center',
-                    transition: theme2Config.visuals.effects.transitions.normal
+                    transition: theme.visuals.effects.transitions.normal
                   }}>
                     <h3>{category.name}</h3>
                     <p>{category.description}</p>
@@ -226,16 +226,16 @@ export default function HomePage() {
 
       {/* Featured Products */}
       <section style={{
-        padding: theme2Config.layout.section.padding.top,
-        background: theme2Config.visuals.colors.background.main
+        padding: theme.layout.section.padding.top,
+        background: theme.visuals.colors.background.main
       }}>
         <div style={{
-          maxWidth: theme2Config.layout.container.maxWidth,
+          maxWidth: theme.layout.container.maxWidth,
           margin: '0 auto',
-          padding: theme2Config.layout.container.padding
+          padding: theme.layout.container.padding
         }}>
           <h2 style={{
-            fontSize: theme2Config.visuals.typography.sizes.heading,
+            fontSize: theme.visuals.typography.sizes.heading,
             textAlign: 'center',
             marginBottom: '3rem'
           }}>Featured Products</h2>
@@ -243,7 +243,7 @@ export default function HomePage() {
           <div style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-            gap: theme2Config.layout.grid.gap
+            gap: theme.layout.grid.gap
           }}>
             {dataLoading ? (
               Array.from({ length: 6 }).map((_, index) => (
@@ -260,14 +260,14 @@ export default function HomePage() {
 
       {/* Stats Section */}
       <section style={{
-        padding: theme2Config.layout.section.padding.top,
-        background: theme2Config.visuals.colors.background.dark,
-        color: theme2Config.visuals.colors.text.inverse
+        padding: theme.layout.section.padding.top,
+        background: theme.visuals.colors.background.dark,
+        color: theme.visuals.colors.text.inverse
       }}>
         <div style={{
-          maxWidth: theme2Config.layout.container.maxWidth,
+          maxWidth: theme.layout.container.maxWidth,
           margin: '0 auto',
-          padding: theme2Config.layout.container.padding,
+          padding: theme.layout.container.padding,
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
           gap: '2rem',
@@ -275,46 +275,46 @@ export default function HomePage() {
         }}>
           <div>
             <div style={{ fontSize: '2.5rem', fontWeight: 'bold' }}>
-              {theme2Config.content.home.statsCustomers}
+              {theme.content.home.statsCustomers}
             </div>
-            <p>{theme2Config.content.home.statsCustomersLabel}</p>
+            <p>{theme.content.home.statsCustomersLabel}</p>
           </div>
           <div>
             <div style={{ fontSize: '2.5rem', fontWeight: 'bold' }}>
-              {theme2Config.content.home.statsProducts}
+              {theme.content.home.statsProducts}
             </div>
-            <p>{theme2Config.content.home.statsProductsLabel}</p>
+            <p>{theme.content.home.statsProductsLabel}</p>
           </div>
           <div>
             <div style={{ fontSize: '2.5rem', fontWeight: 'bold' }}>
-              {theme2Config.content.home.statsCountries}
+              {theme.content.home.statsCountries}
             </div>
-            <p>{theme2Config.content.home.statsCountriesLabel}</p>
+            <p>{theme.content.home.statsCountriesLabel}</p>
           </div>
         </div>
       </section>
 
       {/* Brand Story Section */}
       <section style={{
-        padding: theme2Config.pages.home.brandStory.padding,
-        background: theme2Config.pages.home.brandStory.background,
-        textAlign: theme2Config.pages.home.brandStory.textAlign as any
+        padding: theme.pages.home.brandStory.padding,
+        background: theme.pages.home.brandStory.background,
+        textAlign: theme.pages.home.brandStory.textAlign as any
       }}>
         <div style={{
-          maxWidth: theme2Config.pages.home.brandStory.content.maxWidth,
+          maxWidth: theme.pages.home.brandStory.content.maxWidth,
           margin: '0 auto'
         }}>
           <h2 style={{
-            fontSize: theme2Config.pages.home.brandStory.title.fontSize,
-            color: theme2Config.pages.home.brandStory.title.color,
-            marginBottom: theme2Config.pages.home.brandStory.title.marginBottom
-          }}>{theme2Config.content.home.brandStoryTitle}</h2>
+            fontSize: theme.pages.home.brandStory.title.fontSize,
+            color: theme.pages.home.brandStory.title.color,
+            marginBottom: theme.pages.home.brandStory.title.marginBottom
+          }}>{theme.content.home.brandStoryTitle}</h2>
           
           <p style={{
-            fontSize: theme2Config.pages.home.brandStory.content.fontSize,
-            lineHeight: theme2Config.pages.home.brandStory.content.lineHeight,
+            fontSize: theme.pages.home.brandStory.content.fontSize,
+            lineHeight: theme.pages.home.brandStory.content.lineHeight,
             marginBottom: '3rem'
-          }}>{theme2Config.content.home.brandStoryText}</p>
+          }}>{theme.content.home.brandStoryText}</p>
         </div>
       </section>
     </div>

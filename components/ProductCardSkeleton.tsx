@@ -1,17 +1,44 @@
 'use client';
 
 import React from 'react';
-import { defaultTheme } from '../config/defaultTheme';
+import { usePreviewTheme } from '../context/PreviewThemeProvider';
 
 export default function ProductCardSkeleton() {
+  const { theme } = usePreviewTheme();
+  
+  // Helper to safely access theme properties for both Theme1 and Theme2
+  const getCardBackground = () => {
+    return (theme as any)?.components?.card?.background || (theme as any)?.card?.backgroundColor || '#ffffff';
+  };
+  
+  const getCardRadius = () => {
+    return (theme as any)?.visuals?.effects?.radius?.medium || (theme as any)?.card?.borderRadius || '8px';
+  };
+  
+  const getCardPadding = () => {
+    return (theme as any)?.components?.card?.padding || (theme as any)?.card?.padding || '1.5rem';
+  };
+  
+  const getCardShadow = () => {
+    return (theme as any)?.visuals?.effects?.shadows?.medium || (theme as any)?.card?.boxShadow || '0 4px 12px rgba(0,0,0,0.1)';
+  };
+  
+  const getCardMargin = () => {
+    return (theme as any)?.card?.margin || '0';
+  };
+  
+  const getCardBorder = () => {
+    return (theme as any)?.card?.border || 'none';
+  };
+
   return (
     <div style={{
-      backgroundColor: '#ffffff',
-      borderRadius: defaultTheme.card.borderRadius,
-      boxShadow: defaultTheme.card.boxShadow,
-      padding: defaultTheme.card.padding,
-      margin: defaultTheme.card.margin,
-      border: defaultTheme.card.border,
+      backgroundColor: getCardBackground(),
+      borderRadius: getCardRadius(),
+      boxShadow: getCardShadow(),
+      padding: getCardPadding(),
+      margin: getCardMargin(),
+      border: getCardBorder(),
       height: '100%',
       display: 'flex',
       flexDirection: 'column',
@@ -56,7 +83,7 @@ export default function ProductCardSkeleton() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        marginBottom: defaultTheme.sizing.spacing.md
+        marginBottom: (theme as any).sizing?.spacing?.md || '1rem'
       }}>
         <div style={{
           height: '24px',

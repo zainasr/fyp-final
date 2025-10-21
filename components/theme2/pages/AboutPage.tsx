@@ -5,16 +5,16 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { usePreviewTheme } from '@/context/PreviewThemeProvider';
-import { theme2Config } from '../config/theme2Config';
 import Button from '@/components/Button';
 
 export default function AboutPage() {
-  const { theme, loading, error } = usePreviewTheme();
+  const { theme: rawTheme, loading, error } = usePreviewTheme();
+  const theme = rawTheme as unknown as import('../types/styles').Theme2;
   const params = useParams();
   const storeName = params.storename as string;
   
   // States for team data
-  const [teamData, setTeamData] = useState(theme2Config.content.about.teamMembers);
+  const [teamData, setTeamData] = useState(theme.content.about.teamMembers);
   const [dataLoading, setDataLoading] = useState(true);
   const [dataError, setDataError] = useState<string | null>(null);
 
@@ -27,7 +27,7 @@ export default function AboutPage() {
         setDataLoading(true);
         // You can add API call here if team data comes from backend
         // For now using static data from theme2Config
-        setTeamData(theme2Config.content.about.teamMembers);
+        setTeamData(theme.content.about.teamMembers);
         setDataLoading(false);
       } catch (err) {
         console.error('Error fetching team data:', err);
@@ -47,17 +47,17 @@ export default function AboutPage() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: theme2Config.visuals.colors.background.main
+        backgroundColor: theme.visuals.colors.background.main
       }}>
         <div style={{
           textAlign: 'center',
-          color: theme2Config.visuals.colors.text.secondary
+          color: theme.visuals.colors.text.secondary
         }}>
           <div style={{
             width: '40px',
             height: '40px',
-            border: `4px solid ${theme2Config.visuals.colors.brand.secondary}`,
-            borderTop: `4px solid ${theme2Config.visuals.colors.brand.primary}`,
+            border: `4px solid ${theme.visuals.colors.brand.secondary}`,
+            borderTop: `4px solid ${theme.visuals.colors.brand.primary}`,
             borderRadius: '50%',
             animation: 'spin 1s linear infinite',
             margin: '0 auto 1rem'
@@ -82,22 +82,22 @@ export default function AboutPage() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: theme2Config.visuals.colors.background.main
+        backgroundColor: theme.visuals.colors.background.main
       }}>
         <div style={{
           textAlign: 'center',
-          padding: theme2Config.components.card.padding,
-          backgroundColor: theme2Config.visuals.colors.background.main,
-          borderRadius: theme2Config.visuals.effects.radius.large,
-          boxShadow: theme2Config.visuals.effects.shadows.medium
+          padding: theme.components.card.padding,
+          backgroundColor: theme.visuals.colors.background.main,
+          borderRadius: theme.visuals.effects.radius.large,
+          boxShadow: theme.visuals.effects.shadows.medium
         }}>
           <h1 style={{
-            fontSize: theme2Config.visuals.typography.sizes.title,
+            fontSize: theme.visuals.typography.sizes.title,
             marginBottom: '1rem',
-            color: theme2Config.visuals.colors.state.error
+            color: theme.visuals.colors.state.error
           }}>Error</h1>
           <p style={{
-            color: theme2Config.visuals.colors.text.secondary,
+            color: theme.visuals.colors.text.secondary,
             marginBottom: '1.5rem'
           }}>{error || dataError}</p>
           <Link href={`/${storeName}/preview`}>
@@ -114,80 +114,80 @@ export default function AboutPage() {
     <div>
       {/* Hero Section */}
       <section style={{
-        height: theme2Config.pages.about.header.height,
+        height: theme.pages.about.header.height,
         background: `linear-gradient(rgba(26,26,26,0.7), rgba(26,26,26,0.7)), url('/images/about-hero.jpg') center/cover no-repeat`,
         position: 'relative',
-        color: theme2Config.visuals.colors.text.inverse,
+        color: theme.visuals.colors.text.inverse,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         textAlign: 'center'
       }}>
         <div style={{
-          maxWidth: theme2Config.layout.container.maxWidth,
-          padding: theme2Config.layout.container.padding,
+          maxWidth: theme.layout.container.maxWidth,
+          padding: theme.layout.container.padding,
           position: 'relative',
           zIndex: 1
         }}>
           <h1 style={{
-            fontSize: theme2Config.visuals.typography.sizes.title,
+            fontSize: theme.visuals.typography.sizes.title,
             marginBottom: '1.5rem'
           }}>
-            {theme2Config.content.about.heroTitle}
+            {theme.content.about.heroTitle}
           </h1>
           <p style={{
-            fontSize: theme2Config.visuals.typography.sizes.subtitle,
+            fontSize: theme.visuals.typography.sizes.subtitle,
             maxWidth: '800px',
             margin: '0 auto'
           }}>
-            {theme2Config.content.about.heroSubtitle}
+            {theme.content.about.heroSubtitle}
           </p>
         </div>
       </section>
 
       {/* Story Section */}
       <section style={{
-        padding: theme2Config.layout.section.padding.top,
-        background: theme2Config.visuals.colors.background.main
+        padding: theme.layout.section.padding.top,
+        background: theme.visuals.colors.background.main
       }}>
         <div style={{
-          maxWidth: theme2Config.layout.container.maxWidth,
+          maxWidth: theme.layout.container.maxWidth,
           margin: '0 auto',
           display: 'grid',
           gridTemplateColumns: '1fr 1fr',
           gap: '4rem',
           alignItems: 'center',
-          padding: theme2Config.layout.container.padding
+          padding: theme.layout.container.padding
         }}>
           <div>
             <h2 style={{
-              fontSize: theme2Config.visuals.typography.sizes.heading,
+              fontSize: theme.visuals.typography.sizes.heading,
               marginBottom: '2rem',
-              color: theme2Config.visuals.colors.text.primary
+              color: theme.visuals.colors.text.primary
             }}>
-              {theme2Config.content.about.storyTitle}
+              {theme.content.about.storyTitle}
             </h2>
             <div style={{
-              color: theme2Config.visuals.colors.text.secondary,
-              fontSize: theme2Config.visuals.typography.sizes.body,
+              color: theme.visuals.colors.text.secondary,
+              fontSize: theme.visuals.typography.sizes.body,
               lineHeight: '1.8'
             }}>
               <p style={{ marginBottom: '1.5rem' }}>
-                {theme2Config.content.about.storyParagraph1}
+                {theme.content.about.storyParagraph1}
               </p>
               <p style={{ marginBottom: '1.5rem' }}>
-                {theme2Config.content.about.storyParagraph2}
+                {theme.content.about.storyParagraph2}
               </p>
               <p>
-                {theme2Config.content.about.storyParagraph3}
+                {theme.content.about.storyParagraph3}
               </p>
             </div>
           </div>
           <div style={{
             width: '100%',
-            height: theme2Config.pages.about.story.imageSize,
+            height: theme.pages.about.story.imageSize,
             background: '#F0F0F0',
-            borderRadius: theme2Config.visuals.effects.radius.large
+            borderRadius: theme.visuals.effects.radius.large
           }}>
             {/* Story image placeholder */}
           </div>
@@ -196,56 +196,56 @@ export default function AboutPage() {
 
       {/* Mission & Vision Section */}
       <section style={{
-        background: theme2Config.pages.about.missionVision.background,
-        padding: theme2Config.pages.about.missionVision.padding
+        background: theme.pages.about.missionVision.background,
+        padding: theme.pages.about.missionVision.padding
       }}>
         <div style={{
           maxWidth: '1200px',
           margin: '0 auto',
           display: 'grid',
           gridTemplateColumns: 'repeat(2, 1fr)',
-          gap: theme2Config.pages.about.missionVision.gap,
+          gap: theme.pages.about.missionVision.gap,
           padding: '0 2rem'
         }}>
           {/* Mission Card */}
           <div style={{
-            background: theme2Config.pages.about.missionVision.card.background,
-            padding: theme2Config.pages.about.missionVision.card.padding,
-            borderRadius: theme2Config.pages.about.missionVision.card.borderRadius,
-            boxShadow: theme2Config.pages.about.missionVision.card.shadow
+            background: theme.pages.about.missionVision.card.background,
+            padding: theme.pages.about.missionVision.card.padding,
+            borderRadius: theme.pages.about.missionVision.card.borderRadius,
+            boxShadow: theme.pages.about.missionVision.card.shadow
           }}>
             <h2 style={{
-              fontSize: theme2Config.pages.about.missionVision.title.fontSize,
-              color: theme2Config.pages.about.missionVision.title.color,
-              marginBottom: theme2Config.pages.about.missionVision.title.marginBottom
-            }}>{theme2Config.content.about.missionTitle}</h2>
+              fontSize: theme.pages.about.missionVision.title.fontSize,
+              color: theme.pages.about.missionVision.title.color,
+              marginBottom: theme.pages.about.missionVision.title.marginBottom
+            }}>{theme.content.about.missionTitle}</h2>
             <p style={{
-              fontSize: theme2Config.pages.about.missionVision.content.fontSize,
-              lineHeight: theme2Config.pages.about.missionVision.content.lineHeight,
-              color: theme2Config.pages.about.missionVision.content.color
+              fontSize: theme.pages.about.missionVision.content.fontSize,
+              lineHeight: theme.pages.about.missionVision.content.lineHeight,
+              color: theme.pages.about.missionVision.content.color
             }}>
-              {theme2Config.content.about.missionText}
+              {theme.content.about.missionText}
             </p>
           </div>
 
           {/* Vision Card */}
           <div style={{
-            background: theme2Config.pages.about.missionVision.card.background,
-            padding: theme2Config.pages.about.missionVision.card.padding,
-            borderRadius: theme2Config.pages.about.missionVision.card.borderRadius,
-            boxShadow: theme2Config.pages.about.missionVision.card.shadow
+            background: theme.pages.about.missionVision.card.background,
+            padding: theme.pages.about.missionVision.card.padding,
+            borderRadius: theme.pages.about.missionVision.card.borderRadius,
+            boxShadow: theme.pages.about.missionVision.card.shadow
           }}>
             <h2 style={{
-              fontSize: theme2Config.pages.about.missionVision.title.fontSize,
-              color: theme2Config.pages.about.missionVision.title.color,
-              marginBottom: theme2Config.pages.about.missionVision.title.marginBottom
-            }}>{theme2Config.content.about.visionTitle}</h2>
+              fontSize: theme.pages.about.missionVision.title.fontSize,
+              color: theme.pages.about.missionVision.title.color,
+              marginBottom: theme.pages.about.missionVision.title.marginBottom
+            }}>{theme.content.about.visionTitle}</h2>
             <p style={{
-              fontSize: theme2Config.pages.about.missionVision.content.fontSize,
-              lineHeight: theme2Config.pages.about.missionVision.content.lineHeight,
-              color: theme2Config.pages.about.missionVision.content.color
+              fontSize: theme.pages.about.missionVision.content.fontSize,
+              lineHeight: theme.pages.about.missionVision.content.lineHeight,
+              color: theme.pages.about.missionVision.content.color
             }}>
-              {theme2Config.content.about.visionText}
+              {theme.content.about.visionText}
             </p>
           </div>
         </div>
@@ -253,45 +253,45 @@ export default function AboutPage() {
 
       {/* Team Section */}
       <section style={{
-        padding: theme2Config.layout.section.padding.top,
-        backgroundColor: theme2Config.visuals.colors.background.main
+        padding: theme.layout.section.padding.top,
+        backgroundColor: theme.visuals.colors.background.main
       }}>
         <div style={{
-          maxWidth: theme2Config.layout.container.maxWidth,
+          maxWidth: theme.layout.container.maxWidth,
           margin: '0 auto',
-          padding: theme2Config.layout.container.padding
+          padding: theme.layout.container.padding
         }}>
           <div style={{
             textAlign: 'center',
             marginBottom: '3rem'
           }}>
             <h2 style={{
-              fontSize: theme2Config.visuals.typography.sizes.heading,
+              fontSize: theme.visuals.typography.sizes.heading,
               marginBottom: '1rem',
-              color: theme2Config.visuals.colors.text.primary
+              color: theme.visuals.colors.text.primary
             }}>
-              {theme2Config.content.about.teamTitle}
+              {theme.content.about.teamTitle}
             </h2>
             <p style={{
-              color: theme2Config.visuals.colors.text.secondary,
-              fontSize: theme2Config.visuals.typography.sizes.body
+              color: theme.visuals.colors.text.secondary,
+              fontSize: theme.visuals.typography.sizes.body
             }}>
-              {theme2Config.content.about.teamSubtitle}
+              {theme.content.about.teamSubtitle}
             </p>
           </div>
 
           <div style={{
             display: 'grid',
-            gridTemplateColumns: `repeat(${theme2Config.pages.about.team.grid.columns}, 1fr)`,
-            gap: theme2Config.pages.about.team.grid.gap
+            gridTemplateColumns: `repeat(${theme.pages.about.team.grid.columns}, 1fr)`,
+            gap: theme.pages.about.team.grid.gap
           }}>
             {dataLoading ? (
               // Team member skeletons
               Array.from({ length: 4 }).map((_, index) => (
                 <div key={index} style={{
-                  background: theme2Config.visuals.colors.background.alt,
-                  borderRadius: theme2Config.visuals.effects.radius.medium,
-                  padding: theme2Config.components.card.padding,
+                  background: theme.visuals.colors.background.alt,
+                  borderRadius: theme.visuals.effects.radius.medium,
+                  padding: theme.components.card.padding,
                   animation: 'pulse 1.5s infinite'
                 }}>
                   <div style={{
@@ -322,8 +322,8 @@ export default function AboutPage() {
                   textAlign: 'center'
                 }}>
                   <div style={{
-                    width: theme2Config.pages.about.team.card.imageSize,
-                    height: theme2Config.pages.about.team.card.imageSize,
+                    width: theme.pages.about.team.card.imageSize,
+                    height: theme.pages.about.team.card.imageSize,
                     borderRadius: '50%',
                     overflow: 'hidden',
                     margin: '0 auto 1.5rem'
@@ -339,21 +339,21 @@ export default function AboutPage() {
                     />
                   </div>
                   <h3 style={{
-                    fontSize: theme2Config.visuals.typography.sizes.heading,
+                    fontSize: theme.visuals.typography.sizes.heading,
                     marginBottom: '0.5rem',
-                    color: theme2Config.visuals.colors.text.primary
+                    color: theme.visuals.colors.text.primary
                   }}>
                     {member.name}
                   </h3>
                   <p style={{
-                    color: theme2Config.visuals.colors.text.secondary,
+                    color: theme.visuals.colors.text.secondary,
                     marginBottom: '1rem'
                   }}>
                     {member.role}
                   </p>
                   <p style={{
-                    color: theme2Config.visuals.colors.text.secondary,
-                    fontSize: theme2Config.visuals.typography.sizes.small
+                    color: theme.visuals.colors.text.secondary,
+                    fontSize: theme.visuals.typography.sizes.small
                   }}>
                     {member.description}
                   </p>

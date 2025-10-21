@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { defaultTheme } from '../config/defaultTheme';
 import type { ThemeConfig } from '../types/styles';
+import type { Theme2 } from '../components/theme2/types/styles';
 
 type StoreMetadata = {
   id: number;
@@ -14,7 +15,8 @@ type StoreMetadata = {
 };
 
 type PreviewThemeContextValue = {
-  theme: ThemeConfig;
+  theme: ThemeConfig | Theme2;
+  themeVersion: number;
   storeMetadata: StoreMetadata | null;
   loading: boolean;
   error: string | null;
@@ -25,7 +27,8 @@ const PreviewThemeContext = createContext<PreviewThemeContextValue | undefined>(
 export function PreviewThemeProvider({ children }: { children: React.ReactNode }) {
   const params = useParams();
   const storeName = params.storename as string;
-  const [theme, setTheme] = useState<ThemeConfig>(defaultTheme);
+  const [theme, setTheme] = useState<ThemeConfig | Theme2>(defaultTheme);
+  const [themeVersion, setThemeVersion] = useState<number>(1);
   const [storeMetadata, setStoreMetadata] = useState<StoreMetadata | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -77,6 +80,10 @@ export function PreviewThemeProvider({ children }: { children: React.ReactNode }
           is_active: data.store.is_active
         });
         
+        // Set theme version from store data
+        const storeThemeVersion = data.store.theme_version || data.store.store_theme_version || 1;
+        setThemeVersion(storeThemeVersion);
+        
         if (data.store.theme_data) {
           const themeData = JSON.parse(data.store.theme_data);
           setTheme(themeData);
@@ -103,6 +110,7 @@ export function PreviewThemeProvider({ children }: { children: React.ReactNode }
 
   const value = {
     theme,
+    themeVersion,
     storeMetadata,
     loading,
     error

@@ -2,11 +2,13 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { ThemeConfig } from '../types/styles';
+import { Theme2 } from '../components/theme2/types/styles';
 import { defaultTheme } from '../config/defaultTheme';
 
 interface EditorThemeContextType {
-  theme: ThemeConfig;
-  updateTheme: (updates: Partial<ThemeConfig>) => void;
+  theme: ThemeConfig | Theme2;
+  themeVersion: number;
+  updateTheme: (updates: Partial<ThemeConfig> | Partial<Theme2>) => void;
   resetTheme: () => void;
   saveTheme: () => Promise<void>;
   isLoading: boolean;
@@ -18,11 +20,12 @@ const EditorThemeContext = createContext<EditorThemeContextType | undefined>(und
 interface EditorThemeProviderProps {
   children: ReactNode;
   storeName: string;
-  initialTheme?: ThemeConfig;
+  initialTheme?: ThemeConfig | Theme2;
 }
 
 export function EditorThemeProvider({ children, storeName, initialTheme }: EditorThemeProviderProps) {
-  const [theme, setTheme] = useState<ThemeConfig>(initialTheme || defaultTheme);
+  const [theme, setTheme] = useState<ThemeConfig | Theme2>(initialTheme || defaultTheme);
+  const [themeVersion, setThemeVersion] = useState<number>(1);
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -39,8 +42,14 @@ export function EditorThemeProvider({ children, storeName, initialTheme }: Edito
       const response = await fetch(`/api/stores/by-name/${storeName}`);
       if (response.ok) {
         const storeData = await response.json();
-        if (storeData.theme) {
-          setTheme({ ...defaultTheme, ...storeData.theme });
+        if (storeData.store) {
+          // Set theme version
+          const storeThemeVersion = storeData.store.theme_version || storeData.store.store_theme_version || 1;
+          setThemeVersion(storeThemeVersion);
+          
+          if (storeData.store.theme) {
+            setTheme({ ...defaultTheme, ...storeData.store.theme });
+          }
         }
       }
     } catch (error) {
@@ -50,17 +59,17 @@ export function EditorThemeProvider({ children, storeName, initialTheme }: Edito
     }
   };
 
-  const updateTheme = (updates: Partial<ThemeConfig>) => {
-    setTheme((prevTheme: ThemeConfig) => {
-      const newTheme = { ...prevTheme };
+  const updateTheme = (updates: Partial<ThemeConfig> | Partial<Theme2>) => {
+    setTheme((prevTheme: ThemeConfig | Theme2) => {
+      const newTheme = { ...prevTheme } as any;
       
       // Deep merge the updates
       Object.keys(updates).forEach(key => {
-        const updateKey = key as keyof ThemeConfig;
-        if (typeof updates[updateKey] === 'object' && updates[updateKey] !== null) {
-          newTheme[updateKey] = { ...newTheme[updateKey], ...updates[updateKey] } as any;
+        const updateKey = key as keyof (ThemeConfig | Theme2);
+        if (typeof (updates as any)[updateKey] === 'object' && (updates as any)[updateKey] !== null) {
+          newTheme[updateKey] = { ...newTheme[updateKey], ...(updates as any)[updateKey] };
         } else {
-          newTheme[updateKey] = updates[updateKey] as any;
+          newTheme[updateKey] = (updates as any)[updateKey];
         }
       });
       
@@ -96,6 +105,7 @@ export function EditorThemeProvider({ children, storeName, initialTheme }: Edito
 
   const value: EditorThemeContextType = {
     theme,
+    themeVersion,
     updateTheme,
     resetTheme,
     saveTheme,

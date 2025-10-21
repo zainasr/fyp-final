@@ -5,14 +5,14 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { usePreviewTheme } from '@/context/PreviewThemeProvider';
-import { theme2Config } from '../config/theme2Config';
 import Button from '@/components/Button';
 import CategoryCardSkeleton from '@/components/CategoryCardSkeleton';
 import ProductCardSkeleton from '@/components/ProductCardSkeleton';
 import ProductCard from '@/components/ProductCard';
 
 export default function CategoriesPage() {
-  const { theme, loading, error } = usePreviewTheme();
+  const { theme: rawTheme, loading, error } = usePreviewTheme();
+  const theme = rawTheme as import('../types/styles').Theme2;
   const params = useParams();
   const storeName = params.storename as string;
 
@@ -73,17 +73,17 @@ export default function CategoriesPage() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: theme2Config.visuals.colors.background.main
+        backgroundColor: theme.visuals.colors.background.main
       }}>
         <div style={{
           textAlign: 'center',
-          color: theme2Config.visuals.colors.text.secondary
+          color: theme.visuals.colors.text.secondary
         }}>
           <div style={{
             width: '40px',
             height: '40px',
-            border: `4px solid ${theme2Config.visuals.colors.brand.secondary}`,
-            borderTop: `4px solid ${theme2Config.visuals.colors.brand.primary}`,
+            border: `4px solid ${theme.visuals.colors.brand.secondary}`,
+            borderTop: `4px solid ${theme.visuals.colors.brand.primary}`,
             borderRadius: '50%',
             animation: 'spin 1s linear infinite',
             margin: '0 auto 1rem'
@@ -108,22 +108,22 @@ export default function CategoriesPage() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: theme2Config.visuals.colors.background.main
+        backgroundColor: theme.visuals.colors.background.main
       }}>
         <div style={{
           textAlign: 'center',
-          padding: theme2Config.components.card.padding,
-          backgroundColor: theme2Config.visuals.colors.background.main,
-          borderRadius: theme2Config.visuals.effects.radius.large,
-          boxShadow: theme2Config.visuals.effects.shadows.medium
+          padding: theme.components.card.padding,
+          backgroundColor: theme.visuals.colors.background.main,
+          borderRadius: theme.visuals.effects.radius.large,
+          boxShadow: theme.visuals.effects.shadows.medium
         }}>
           <h1 style={{
-            fontSize: theme2Config.visuals.typography.sizes.title,
+            fontSize: theme.visuals.typography.sizes.title,
             marginBottom: '1rem',
-            color: theme2Config.visuals.colors.state.error
+            color: theme.visuals.colors.state.error
           }}>Error</h1>
           <p style={{
-            color: theme2Config.visuals.colors.text.secondary,
+            color: theme.visuals.colors.text.secondary,
             marginBottom: '1.5rem'
           }}>{error || dataError}</p>
           <Link href={`/${storeName}/preview`}>
@@ -138,55 +138,55 @@ export default function CategoriesPage() {
 
   return (
     <div style={{
-      backgroundColor: theme2Config.visuals.colors.background.main,
+      backgroundColor: theme.visuals.colors.background.main,
       minHeight: '100vh'
     }}>
       {/* Hero Section */}
       <section style={{
-        background: theme2Config.visuals.colors.background.dark,
-        color: theme2Config.visuals.colors.text.inverse,
-        padding: theme2Config.layout.section.padding.top,
+        background: theme.visuals.colors.background.dark,
+        color: theme.visuals.colors.text.inverse,
+        padding: theme.layout.section.padding.top,
         textAlign: 'center',
         position: 'relative'
       }}>
         <div style={{
-          maxWidth: theme2Config.layout.container.maxWidth,
+          maxWidth: theme.layout.container.maxWidth,
           margin: '0 auto',
-          padding: theme2Config.layout.container.padding,
+          padding: theme.layout.container.padding,
           position: 'relative',
           zIndex: 1
         }}>
           <h1 style={{
-            fontSize: theme2Config.visuals.typography.sizes.title,
+            fontSize: theme.visuals.typography.sizes.title,
             marginBottom: '1.5rem'
           }}>
-            {theme2Config.content.categories.pageTitle}
+            {theme.content.categories.pageTitle}
           </h1>
           <p style={{
-            fontSize: theme2Config.visuals.typography.sizes.subtitle,
+            fontSize: theme.visuals.typography.sizes.subtitle,
             opacity: 0.9,
             maxWidth: '600px',
             margin: '0 auto'
           }}>
-            {theme2Config.content.categories.pageDescription}
+            {theme.content.categories.pageDescription}
           </p>
         </div>
       </section>
 
       {/* Categories Grid */}
       <section style={{
-        padding: theme2Config.layout.section.padding.top,
-        backgroundColor: theme2Config.visuals.colors.background.main
+        padding: theme.layout.section.padding.top,
+        backgroundColor: theme.visuals.colors.background.main
       }}>
         <div style={{
-          maxWidth: theme2Config.layout.container.maxWidth,
+          maxWidth: theme.layout.container.maxWidth,
           margin: '0 auto',
-          padding: theme2Config.layout.container.padding
+          padding: theme.layout.container.padding
         }}>
           <div style={{
             display: 'grid',
-            gridTemplateColumns: `repeat(${theme2Config.pages.categories.grid.columns}, 1fr)`,
-            gap: theme2Config.pages.categories.grid.gap
+            gridTemplateColumns: `repeat(${theme.pages.categories.grid.columns}, 1fr)`,
+            gap: theme.pages.categories.grid.gap
           }}>
             {categoriesLoading ? (
               Array.from({ length: 6 }).map((_, index) => (
@@ -200,9 +200,9 @@ export default function CategoriesPage() {
                 >
                   <div style={{
                     position: 'relative',
-                    borderRadius: theme2Config.visuals.effects.radius.large,
+                    borderRadius: theme.visuals.effects.radius.large,
                     overflow: 'hidden',
-                    aspectRatio: theme2Config.pages.categories.card.ratio,
+                    aspectRatio: theme.pages.categories.card.ratio,
                     cursor: 'pointer'
                   }}>
                     {/* Category Image */}
@@ -214,7 +214,7 @@ export default function CategoriesPage() {
                       bottom: 0,
                       background: category.image 
                         ? `url(${category.image}) center/cover no-repeat`
-                        : theme2Config.visuals.colors.background.alt
+                        : theme.visuals.colors.background.alt
                     }}></div>
 
                     {/* Overlay */}
@@ -224,35 +224,35 @@ export default function CategoriesPage() {
                       left: 0,
                       right: 0,
                       bottom: 0,
-                      background: theme2Config.pages.categories.card.overlay
+                      background: theme.pages.categories.card.overlay
                     }}></div>
 
                     {/* Content */}
                     <div style={{
                       position: 'relative',
                       zIndex: 2,
-                      padding: theme2Config.components.card.padding,
+                      padding: theme.components.card.padding,
                       height: '100%',
                       display: 'flex',
                       flexDirection: 'column',
                       justifyContent: 'flex-end',
-                      color: theme2Config.visuals.colors.text.inverse
+                      color: theme.visuals.colors.text.inverse
                     }}>
                       <h3 style={{
-                        fontSize: theme2Config.visuals.typography.sizes.heading,
+                        fontSize: theme.visuals.typography.sizes.heading,
                         marginBottom: '0.5rem'
                       }}>
                         {category.name}
                       </h3>
                       <p style={{
-                        fontSize: theme2Config.visuals.typography.sizes.body,
+                        fontSize: theme.visuals.typography.sizes.body,
                         marginBottom: '1rem',
                         opacity: 0.9
                       }}>
                         {category.description}
                       </p>
                       <div style={{
-                        fontSize: theme2Config.visuals.typography.sizes.small,
+                        fontSize: theme.visuals.typography.sizes.small,
                         opacity: 0.8
                       }}>
                         {getProductsByCategory(category.name).length} Products
@@ -275,14 +275,14 @@ export default function CategoriesPage() {
           <section 
             key={category.id}
             style={{
-              padding: theme2Config.layout.section.padding.top,
-              backgroundColor: theme2Config.visuals.colors.background.alt
+              padding: theme.layout.section.padding.top,
+              backgroundColor: theme.visuals.colors.background.alt
             }}
           >
             <div style={{
-              maxWidth: theme2Config.layout.container.maxWidth,
+              maxWidth: theme.layout.container.maxWidth,
               margin: '0 auto',
-              padding: theme2Config.layout.container.padding
+              padding: theme.layout.container.padding
             }}>
               <div style={{
                 display: 'flex',
@@ -291,8 +291,8 @@ export default function CategoriesPage() {
                 marginBottom: '2rem'
               }}>
                 <h2 style={{
-                  fontSize: theme2Config.visuals.typography.sizes.heading,
-                  color: theme2Config.visuals.colors.text.primary
+                  fontSize: theme.visuals.typography.sizes.heading,
+                  color: theme.visuals.colors.text.primary
                 }}>
                   Featured in {category.name}
                 </h2>
@@ -306,7 +306,7 @@ export default function CategoriesPage() {
               <div style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-                gap: theme2Config.layout.grid.gap
+                gap: theme.layout.grid.gap
               }}>
                 {productsLoading ? (
                   Array.from({ length: 3 }).map((_, index) => (
@@ -325,27 +325,27 @@ export default function CategoriesPage() {
 
       {/* CTA Section */}
       <section style={{
-        padding: theme2Config.layout.section.padding.top,
-        backgroundColor: theme2Config.visuals.colors.background.main,
+        padding: theme.layout.section.padding.top,
+        backgroundColor: theme.visuals.colors.background.main,
         textAlign: 'center'
       }}>
         <div style={{
           maxWidth: '800px',
           margin: '0 auto',
-          padding: theme2Config.layout.container.padding
+          padding: theme.layout.container.padding
         }}>
           <h2 style={{
-            fontSize: theme2Config.visuals.typography.sizes.heading,
-            color: theme2Config.visuals.colors.text.primary,
+            fontSize: theme.visuals.typography.sizes.heading,
+            color: theme.visuals.colors.text.primary,
             marginBottom: '1rem'
           }}>
-            {theme2Config.content.categories.ctaTitle}
+            {theme.content.categories.ctaTitle}
           </h2>
           <p style={{
-            color: theme2Config.visuals.colors.text.secondary,
+            color: theme.visuals.colors.text.secondary,
             marginBottom: '2rem'
           }}>
-            {theme2Config.content.categories.ctaDescription}
+            {theme.content.categories.ctaDescription}
           </p>
           <div style={{
             display: 'flex',

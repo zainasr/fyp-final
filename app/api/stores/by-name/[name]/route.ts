@@ -19,7 +19,7 @@ export async function GET(
     // Get store with theme data
     const store = await query(
       `SELECT s.id, s.store_name, s.display_name, s.description, s.is_active, 
-              s.created_at, s.updated_at, st.theme_data
+              s.theme_version, s.created_at, s.updated_at, st.theme_data, st.theme_version as store_theme_version
        FROM stores s
        LEFT JOIN store_themes st ON s.id = st.store_id AND st.is_active = TRUE
        WHERE s.store_name = ? AND s.is_active = TRUE`,
