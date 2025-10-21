@@ -1,21 +1,22 @@
 // theme2/pages/HomePage.tsx
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { useParams } from 'next/navigation';
-import { usePreviewTheme } from '@/context/PreviewThemeProvider';
+import Button from '@/components/Button';
+import CategoryCardSkeleton from '@/components/CategoryCardSkeleton';
 import ProductCard from '@/components/ProductCard';
 import ProductCardSkeleton from '@/components/ProductCardSkeleton';
-import CategoryCardSkeleton from '@/components/CategoryCardSkeleton';
-import Button from '@/components/Button';
+import { usePreviewTheme } from '@/context/PreviewThemeProvider';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 export default function HomePage() {
   const { theme: rawTheme, loading, error } = usePreviewTheme();
   const theme = rawTheme as import('../types/styles').Theme2;
   const params = useParams();
+  console.log(theme.images.home.hero.background)
   const storeName = params.storename as string;
-  
+
   // States
   const [featuredProducts, setFeaturedProducts] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
@@ -26,26 +27,26 @@ export default function HomePage() {
   useEffect(() => {
     const fetchData = async () => {
       if (!storeName) return;
-      
+
       try {
         setDataLoading(true);
-        
+
         // Fetch categories
         const categoriesResponse = await fetch(`/api/stores/by-name/${storeName}/categories`);
         const categoriesData = await categoriesResponse.json();
-        
+
         // Fetch featured products (limit to 6)
         const productsResponse = await fetch(`/api/stores/by-name/${storeName}/products?featured=true&limit=6`);
         const productsData = await productsResponse.json();
-        
+
         if (categoriesData.success) {
           setCategories(categoriesData.categories);
         }
-        
+
         if (productsData.success) {
           setFeaturedProducts(productsData.products);
         }
-        
+
         setDataLoading(false);
       } catch (err) {
         console.error('Error fetching data:', err);
@@ -53,7 +54,7 @@ export default function HomePage() {
         setDataLoading(false);
       }
     };
-    
+
     fetchData();
   }, [storeName]);
 
@@ -133,7 +134,7 @@ export default function HomePage() {
       {/* Hero Section */}
       <section style={{
         height: theme.pages.home.hero.height,
-        background: `linear-gradient(rgba(26,26,26,0.7), rgba(26,26,26,0.7)), url('/images/hero-bg.jpg') center/cover no-repeat`,
+        background: `linear-gradient(rgba(26,26,26,0.7), rgba(26,26,26,0.7)), url(${theme.images.home.hero.background}) center/cover no-repeat`,
         position: 'relative',
         color: theme.visuals.colors.text.inverse,
         display: 'flex',
@@ -194,7 +195,7 @@ export default function HomePage() {
             textAlign: 'center',
             marginBottom: '3rem'
           }}>Shop by Category</h2>
-          
+
           <div style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
@@ -206,7 +207,7 @@ export default function HomePage() {
               ))
             ) : (
               categories.slice(0, 3).map((category, index) => (
-                <Link key={category.id} href={`/${storeName}/preview/shop?category=${category.name}`}>
+                <Link key={`${category.id}-${index}`} href={`/${storeName}/preview/shop?category=${category.name}`}>
                   <div style={{
                     background: theme.components.card.background,
                     padding: theme.components.card.padding,
@@ -239,7 +240,7 @@ export default function HomePage() {
             textAlign: 'center',
             marginBottom: '3rem'
           }}>Featured Products</h2>
-          
+
           <div style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
@@ -309,7 +310,7 @@ export default function HomePage() {
             color: theme.pages.home.brandStory.title.color,
             marginBottom: theme.pages.home.brandStory.title.marginBottom
           }}>{theme.content.home.brandStoryTitle}</h2>
-          
+
           <p style={{
             fontSize: theme.pages.home.brandStory.content.fontSize,
             lineHeight: theme.pages.home.brandStory.content.lineHeight,

@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { usePreviewTheme } from '../../context/PreviewThemeProvider';
@@ -11,12 +10,12 @@ function isSubdomain(): boolean {
   if (typeof window === 'undefined') return false;
   const hostname = window.location.hostname;
   const cleanHostname = hostname.replace(/^www\./, '');
-  
+
   // Check if it's the main domain
   if (cleanHostname === 'livewebify.app' || cleanHostname === 'localhost:3000' || cleanHostname === 'localhost') {
     return false;
   }
-  
+
   // Check if it has subdomain structure
   const parts = cleanHostname.split('.');
   return parts.length >= 3;
@@ -24,8 +23,10 @@ function isSubdomain(): boolean {
 
 export default function AboutPageComponent() {
   const { theme } = usePreviewTheme();
+  // const theme = rawTheme as import('../../config/defaultTheme').defaultTheme;
+
   const { storename } = useParams();
-  
+
   // Set basePath based on whether we're on a subdomain or not
   const basePath = isSubdomain() ? '' : `/${storename}/preview`;
 
@@ -216,7 +217,7 @@ export default function AboutPageComponent() {
               Our mission, vision, and values that guide everything we do and shape the way we serve our customers.
             </p>
           </div>
-          
+
           <div style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
@@ -289,7 +290,7 @@ export default function AboutPageComponent() {
               {theme.content?.about?.teamSubtitle || 'The passionate people behind our company who make it all possible'}
             </p>
           </div>
-          
+
           <div style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
@@ -311,8 +312,8 @@ export default function AboutPageComponent() {
                   margin: `0 auto ${theme.sizing.spacing.lg}`,
                   border: `4px solid ${theme.categoryCard.titleColor}`
                 }}>
-                  <img 
-                    src={member.imageUrl} 
+                  <img
+                    src={member.imageUrl}
                     alt={member.name}
                     style={{
                       width: '100%',
@@ -454,7 +455,7 @@ export default function AboutPageComponent() {
             marginBottom: '2rem',
             lineHeight: '1.6'
           }}>
-            Join thousands of satisfied customers and discover amazing products at {theme.brand?.logoText || 'our store'}. 
+            Join thousands of satisfied customers and discover amazing products at {theme.brand?.logoText || 'our store'}.
             Your perfect shopping experience is just a click away!
           </p>
           <div style={{
@@ -476,7 +477,7 @@ export default function AboutPageComponent() {
           </div>
         </div>
       </section>
-      
+
       <style jsx>{`
         .value-card:hover {
           transform: translateY(-5px);

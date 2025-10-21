@@ -25,6 +25,43 @@ export const theme2Config: Theme2 = {
     }
   },
 
+  images: {
+    home: {
+      hero: {
+        background: 'https://images.unsplash.com/photo-1511897514563-4bec13dad9b0?q=80&w=2670&auto=format&fit=crop'
+      },
+      brandStory: {
+        image: 'https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?q=80&w=2670&auto=format&fit=crop'
+      },
+      featuredCollection: {
+        image: 'https://images.unsplash.com/photo-1467043153537-a4fba2cd39ef?q=80&w=2574&auto=format&fit=crop'
+      }
+    },
+    about: {
+      hero: {
+        background: 'https://images.unsplash.com/photo-1517048676732-d65bc937f952?q=80&w=2670&auto=format&fit=crop'
+      },
+      story: {
+        image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=2670&auto=format&fit=crop'
+      },
+      awards: {
+        images: [
+          'https://images.unsplash.com/photo-1567608285969-e06b3ee3f731?q=80&w=2670&auto=format&fit=crop',
+          'https://images.unsplash.com/photo-1572635196184-84e35138cf62?q=80&w=2580&auto=format&fit=crop',
+          'https://images.unsplash.com/photo-1579532536935-619928decd08?q=80&w=2670&auto=format&fit=crop'
+        ]
+      }
+    },
+    shop: {
+      banner: {
+        background: 'https://images.unsplash.com/photo-1556388275-bb5585725aca?q=80&w=2670&auto=format&fit=crop'
+      },
+      categories: {
+        defaultImage: 'https://images.unsplash.com/photo-1472851294608-062f824d29cc?q=80&w=2670&auto=format&fit=crop'
+      }
+    }
+  },
+
   visuals: {
     colors: {
       brand: {
@@ -185,7 +222,7 @@ export const theme2Config: Theme2 = {
           color: '#4A4A4A'
         }
       },
-      
+
       awards: {
         background: '#F8F9FA',
         padding: '6rem 0',
@@ -207,7 +244,7 @@ export const theme2Config: Theme2 = {
           imageSize: '80px'
         }
       }
-      
+
     },
     shop: {
       filters: {
@@ -248,7 +285,7 @@ export const theme2Config: Theme2 = {
           }
         }
       },
-      
+
       trendingCategories: {
         background: '#F8F9FA',
         padding: '3rem 0',

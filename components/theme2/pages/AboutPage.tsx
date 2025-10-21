@@ -1,18 +1,18 @@
 // theme2/pages/AboutPage.tsx
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import Button from '@/components/Button';
+import { usePreviewTheme } from '@/context/PreviewThemeProvider';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { usePreviewTheme } from '@/context/PreviewThemeProvider';
-import Button from '@/components/Button';
+import { useEffect, useState } from 'react';
 
 export default function AboutPage() {
   const { theme: rawTheme, loading, error } = usePreviewTheme();
   const theme = rawTheme as import('../types/styles').Theme2;
   const params = useParams();
   const storeName = params.storename as string;
-  
+
   // States for team data
   const [teamData, setTeamData] = useState(theme.content.about.teamMembers);
   const [dataLoading, setDataLoading] = useState(true);
@@ -22,7 +22,7 @@ export default function AboutPage() {
   useEffect(() => {
     const fetchTeamData = async () => {
       if (!storeName) return;
-      
+
       try {
         setDataLoading(true);
         // You can add API call here if team data comes from backend
@@ -35,7 +35,7 @@ export default function AboutPage() {
         setDataLoading(false);
       }
     };
-    
+
     fetchTeamData();
   }, [storeName]);
 
@@ -115,7 +115,7 @@ export default function AboutPage() {
       {/* Hero Section */}
       <section style={{
         height: theme.pages.about.header.height,
-        background: `linear-gradient(rgba(26,26,26,0.7), rgba(26,26,26,0.7)), url('/images/about-hero.jpg') center/cover no-repeat`,
+        background: `linear-gradient(rgba(26,26,26,0.7), rgba(26,26,26,0.7)), url(${theme.images.about.hero.background}) center/cover no-repeat`,
         position: 'relative',
         color: theme.visuals.colors.text.inverse,
         display: 'flex',
@@ -186,10 +186,18 @@ export default function AboutPage() {
           <div style={{
             width: '100%',
             height: theme.pages.about.story.imageSize,
-            background: '#F0F0F0',
-            borderRadius: theme.visuals.effects.radius.large
+            borderRadius: theme.visuals.effects.radius.large,
+            overflow: 'hidden'
           }}>
-            {/* Story image placeholder */}
+            <img
+              src={theme.images.about.story.image}
+              alt="Our Story"
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+              }}
+            />
           </div>
         </div>
       </section>
@@ -328,7 +336,7 @@ export default function AboutPage() {
                     overflow: 'hidden',
                     margin: '0 auto 1.5rem'
                   }}>
-                    <img 
+                    <img
                       src={member.imageUrl}
                       alt={member.name}
                       style={{

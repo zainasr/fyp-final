@@ -1,10 +1,10 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import type { Theme2 } from '../components/theme2/types/styles';
 import { defaultTheme } from '../config/defaultTheme';
 import type { ThemeConfig } from '../types/styles';
-import type { Theme2 } from '../components/theme2/types/styles';
 
 type StoreMetadata = {
   id: number;
@@ -41,14 +41,11 @@ export function PreviewThemeProvider({ children }: { children: React.ReactNode }
     }
   }, [storeName]);
 
-  // Listen for theme updates from editor iframe
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
-      // Only accept messages from same origin for security
       if (event.origin !== window.location.origin) {
         return;
       }
-
       if (event.data && event.data.type === 'THEME_UPDATE' && event.data.theme) {
         console.log('Received theme update from editor:', event.data.theme);
         setTheme(event.data.theme);
@@ -56,7 +53,7 @@ export function PreviewThemeProvider({ children }: { children: React.ReactNode }
     };
 
     window.addEventListener('message', handleMessage);
-    
+
     return () => {
       window.removeEventListener('message', handleMessage);
     };
@@ -66,12 +63,12 @@ export function PreviewThemeProvider({ children }: { children: React.ReactNode }
     try {
       setLoading(true);
       setError(null);
-      
+
       const response = await fetch(`/api/stores/by-name/${name}`);
-      
+
       if (response.ok) {
         const data = await response.json();
-        
+
         setStoreMetadata({
           id: data.store.id,
           store_name: data.store.store_name,
@@ -79,11 +76,11 @@ export function PreviewThemeProvider({ children }: { children: React.ReactNode }
           description: data.store.description,
           is_active: data.store.is_active
         });
-        
+
         // Set theme version from store data
         const storeThemeVersion = data.store.theme_version || data.store.store_theme_version || 1;
         setThemeVersion(storeThemeVersion);
-        
+
         if (data.store.theme_data) {
           const themeData = JSON.parse(data.store.theme_data);
           setTheme(themeData);

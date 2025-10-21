@@ -1,13 +1,13 @@
 // theme2/pages/ShopPage.tsx
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { useParams, useSearchParams } from 'next/navigation';
-import { usePreviewTheme } from '@/context/PreviewThemeProvider';
 import Button from '@/components/Button';
 import ProductCard from '@/components/ProductCard';
 import ProductCardSkeleton from '@/components/ProductCardSkeleton';
+import { usePreviewTheme } from '@/context/PreviewThemeProvider';
+import Link from 'next/link';
+import { useParams, useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 export default function ShopPage() {
   const { theme: rawTheme, loading, error } = usePreviewTheme();
@@ -31,28 +31,28 @@ export default function ShopPage() {
   useEffect(() => {
     const fetchData = async () => {
       if (!storeName) return;
-      
+
       try {
         setDataLoading(true);
-        
+
         // Fetch categories
         const categoriesResponse = await fetch(`/api/stores/by-name/${storeName}/categories`);
         const categoriesData = await categoriesResponse.json();
-        
+
         // Fetch products
         const productsResponse = await fetch(`/api/stores/by-name/${storeName}/products`);
         const productsData = await productsResponse.json();
-        
+
         if (categoriesData.success) {
           const categoryNames = categoriesData.categories.map((cat: any) => cat.name);
           setCategories(['All', ...categoryNames]);
         }
-        
+
         if (productsData.success) {
           setProducts(productsData.products);
           setFilteredProducts(productsData.products);
         }
-        
+
         setDataLoading(false);
       } catch (err) {
         console.error('Error fetching data:', err);
@@ -60,13 +60,13 @@ export default function ShopPage() {
         setDataLoading(false);
       }
     };
-    
+
     fetchData();
   }, [storeName]);
 
   // Filter and sort functions
   const searchProducts = (query: string) => {
-    return products.filter(product => 
+    return products.filter(product =>
       product.name.toLowerCase().includes(query.toLowerCase()) ||
       product.description?.toLowerCase().includes(query.toLowerCase()) ||
       product.category_name?.toLowerCase().includes(query.toLowerCase())
@@ -76,13 +76,13 @@ export default function ShopPage() {
   const handleSearch = (query: string) => {
     setSearchQuery(query);
     let filtered = query ? searchProducts(query) : products;
-    
+
     if (selectedCategory !== 'All') {
-      filtered = filtered.filter(product => 
+      filtered = filtered.filter(product =>
         product.category_name === selectedCategory
       );
     }
-    
+
     setFilteredProducts(sortProducts(filtered, sortBy));
   };
 
@@ -91,13 +91,13 @@ export default function ShopPage() {
     let filtered = category === 'All' ? products : products.filter(
       product => product.category_name === category
     );
-    
+
     if (searchQuery) {
-      filtered = searchProducts(searchQuery).filter(product => 
+      filtered = searchProducts(searchQuery).filter(product =>
         category === 'All' || product.category_name === category
       );
     }
-    
+
     setFilteredProducts(sortProducts(filtered, sortBy));
   };
 
@@ -108,7 +108,7 @@ export default function ShopPage() {
 
   const sortProducts = (productsToSort: any[], sortOption: string) => {
     const sorted = [...productsToSort];
-    
+
     switch (sortOption) {
       case 'price-low':
         return sorted.sort((a, b) => a.price - b.price);
@@ -199,7 +199,7 @@ export default function ShopPage() {
     }}>
       {/* Hero Section */}
       <section style={{
-        background: theme.visuals.colors.background.dark,
+        background: `linear-gradient(rgba(26,26,26,0.7), rgba(26,26,26,0.7)), url(${theme.images.shop.banner.background}) center/cover no-repeat`,
         color: theme.visuals.colors.text.inverse,
         padding: theme.layout.section.padding.top,
         textAlign: 'center'
@@ -274,10 +274,10 @@ export default function ShopPage() {
                   style={{
                     padding: theme.components.button.sizes.medium.padding,
                     fontSize: theme.components.button.sizes.medium.fontSize,
-                    background: selectedCategory === category 
+                    background: selectedCategory === category
                       ? theme.components.button.variants.primary.background
                       : theme.components.button.variants.secondary.background,
-                    color: selectedCategory === category 
+                    color: selectedCategory === category
                       ? theme.components.button.variants.primary.color
                       : theme.components.button.variants.secondary.color,
                     border: theme.components.button.variants.secondary.border,
