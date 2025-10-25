@@ -3,6 +3,7 @@
 import React from 'react';
 import AboutPageComponent from '../../../../components/pages/AboutPageComponent';
 import Theme2AboutPage from '../../../../components/theme2/pages/AboutPage';
+import Theme4AboutPage from '../../../../components/theme4/pages/AboutPage';
 import { usePreviewTheme } from '../../../../context/PreviewThemeProvider';
 
 export default function About() {
@@ -10,6 +11,10 @@ export default function About() {
 
   if (themeVersion === 2) {
     return <Theme2AboutPage />;
+  }
+
+  if (themeVersion === 4) {
+    return <Theme4AboutPage />;
   }
 
   return <AboutPageComponent />;

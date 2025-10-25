@@ -40,6 +40,58 @@ export default function CategoriesPageComponent() {
   const [productsLoading, setProductsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Helper functions to get styles from different theme structures
+  const getPageSection = () => {
+    return (theme as any)?.pageSection || { padding: '2rem', backgroundColor: '#f8f9fa', background: undefined };
+  };
+
+  const getContainer = () => {
+    if ('layout' in theme) {
+      return theme.layout.container;
+    }
+    return (theme as any)?.container || { maxWidth: '1200px', margin: '0 auto' };
+  };
+
+  const getSizing = () => {
+    if ('sizing' in theme) {
+      return theme.sizing;
+    }
+    return (theme as any)?.sizing || {};
+  };
+
+  const getTypography = () => {
+    if ('visuals' in theme && 'typography' in theme.visuals) {
+      return theme.visuals.typography;
+    }
+    return (theme as any)?.typography || {};
+  };
+
+  const getCardStyles = () => {
+    if ('components' in theme) {
+      return theme.components.card;
+    }
+    return (theme as any)?.card || {};
+  };
+
+  const getCategoryCard = () => {
+    return (theme as any)?.categoryCard || { titleColor: '#333', descriptionColor: '#666' };
+  };
+
+  const getButton = () => {
+    if ('components' in theme) {
+      return theme.components.button;
+    }
+    return (theme as any)?.button || {};
+  };
+
+  const pageSection = getPageSection();
+  const container = getContainer();
+  const sizing = getSizing();
+  const typography = getTypography();
+  const cardStyles = getCardStyles();
+  const categoryCard = getCategoryCard();
+  const buttonStyles = getButton();
+
   useEffect(() => {
     const fetchData = async () => {
       if (!storeName) return;
@@ -128,34 +180,35 @@ export default function CategoriesPageComponent() {
 
   return (
     <div style={{
-      padding: theme.pageSection.padding || '2rem',
-      backgroundColor: theme.pageSection.backgroundColor || '#f8f9fa',
-      background: theme.pageSection.background,
+      padding: pageSection.padding || '2rem',
+      backgroundColor: pageSection.backgroundColor || '#f8f9f9',
+      background: pageSection.background,
       minHeight: '100vh'
     }}>
       <div style={{
-        maxWidth: theme.container.maxWidth || '1200px',
-        margin: theme.container.margin || '0 auto'
+        maxWidth: container.maxWidth || '1200px',
+        margin: container.margin || '0 auto',
+        padding: container.padding || '0 1rem'
       }}>
         {/* Page Header */}
         <div style={{
           textAlign: 'center',
-          marginBottom: theme.sizing?.spacing?.['3xl'] || '4rem'
+          marginBottom: sizing?.spacing?.['3xl'] || '4rem'
         }}>
           <h1 style={{
-            fontSize: theme.sizing?.textSizes?.['3xl'] || '3rem',
-            fontWeight: theme.sizing?.fontWeights?.bold || 'bold',
-            marginBottom: theme.sizing?.spacing?.lg || '1rem',
-            color: theme.typography?.color || '#333'
+            fontSize: sizing?.textSizes?.['3xl'] || sizing?.sizes?.title || '3rem',
+            fontWeight: sizing?.fontWeights?.bold || typography?.weights?.bold || 'bold',
+            marginBottom: sizing?.spacing?.lg || '1rem',
+            color: typography?.color || '#333'
           }}>
             Shop by Categories
           </h1>
           <p style={{
-            fontSize: theme.sizing?.textSizes?.lg || '1.125rem',
-            color: theme.categoryCard?.descriptionColor || '#666',
+            fontSize: sizing?.textSizes?.lg || sizing?.sizes?.body || '1.125rem',
+            color: categoryCard?.descriptionColor || '#666',
             maxWidth: '600px',
             margin: '0 auto',
-            lineHeight: theme.typography?.lineHeight || '1.6'
+            lineHeight: typography?.lineHeight || '1.6'
           }}>
             Browse our carefully curated product categories to find exactly what you're looking for.
           </p>
@@ -165,8 +218,8 @@ export default function CategoriesPageComponent() {
         <div style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-          gap: theme.sizing.spacing.xl || '2rem',
-          marginBottom: theme.sizing?.spacing?.['3xl'] || '4rem'
+          gap: sizing?.spacing?.xl || '2rem',
+          marginBottom: sizing?.spacing?.['3xl'] || '4rem'
         }}>          {categoriesLoading ? (
           Array.from({ length: 6 }).map((_, index) => (
             <CategoryCardSkeleton key={index} />
@@ -180,11 +233,11 @@ export default function CategoriesPageComponent() {
               <div
                 key={category.id}
                 style={{
-                  backgroundColor: theme.card.backgroundColor || 'white',
-                  borderRadius: theme.card.borderRadius || '16px',
-                  padding: theme.card.padding || '2rem',
-                  boxShadow: theme.card.boxShadow || '0 4px 20px rgba(0, 0, 0, 0.08)',
-                  border: theme.card.border || '1px solid #f0f0f0',
+                  backgroundColor: cardStyles?.background || cardStyles?.backgroundColor || 'white',
+                  borderRadius: cardStyles?.borderRadius || '16px',
+                  padding: cardStyles?.padding || '2rem',
+                  boxShadow: cardStyles?.shadow || cardStyles?.boxShadow || '0 4px 20px rgba(0, 0, 0, 0.08)',
+                  border: cardStyles?.border || '1px solid #f0f0f0',
                   transition: 'transform 0.3s ease, box-shadow 0.3s ease',
                   cursor: 'pointer',
                   textAlign: 'center'
@@ -196,7 +249,7 @@ export default function CategoriesPageComponent() {
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.boxShadow = theme.card.boxShadow || '0 4px 20px rgba(0, 0, 0, 0.08)';
+                  e.currentTarget.style.boxShadow = cardStyles?.shadow || cardStyles?.boxShadow || '0 4px 20px rgba(0, 0, 0, 0.08)';
                 }}
               >
                 {/* Category Image */}
@@ -205,9 +258,9 @@ export default function CategoriesPageComponent() {
                   height: '80px',
                   borderRadius: '50%',
                   overflow: 'hidden',
-                  margin: `0 auto ${theme.sizing?.spacing?.lg || '1.5rem'}`,
+                  margin: `0 auto ${sizing?.spacing?.lg || '1.5rem'}`,
                   border: `3px solid ${categoryColor}`,
-                  backgroundColor: theme.pageSection?.backgroundColor || '#f8f9fa',
+                  backgroundColor: pageSection?.backgroundColor || '#f8f9fa',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center'
@@ -234,18 +287,18 @@ export default function CategoriesPageComponent() {
 
                 {/* Category Info */}
                 <h3 style={{
-                  fontSize: theme.sizing.textSizes.xl,
-                  fontWeight: theme.sizing.fontWeights.bold,
-                  marginBottom: theme.sizing.spacing.xs || '0.5rem',
-                  color: theme.categoryCard.titleColor || '#333'
+                  fontSize: sizing?.textSizes?.xl || sizing?.sizes?.heading || '1.25rem',
+                  fontWeight: sizing?.fontWeights?.bold || typography?.weights?.bold || 'bold',
+                  marginBottom: sizing?.spacing?.xs || '0.5rem',
+                  color: categoryCard?.titleColor || '#333'
                 }}>
                   {category.name}
                 </h3>
 
                 <p style={{
-                  color: theme.categoryCard.descriptionColor || '#666',
-                  marginBottom: theme.sizing.spacing.lg || '1.5rem',
-                  fontSize: theme.sizing.textSizes.sm
+                  color: categoryCard?.descriptionColor || '#666',
+                  marginBottom: sizing?.spacing?.lg || '1.5rem',
+                  fontSize: sizing?.textSizes?.sm || sizing?.sizes?.small || '0.875rem'
                 }}>
                   {categoryProducts.length} product{categoryProducts.length !== 1 ? 's' : ''} available
                 </p>
@@ -256,7 +309,7 @@ export default function CategoriesPageComponent() {
                     variant="primary"
                     size="medium"
                     styles={{
-                      ...theme.button,
+                      ...(theme as any).button,
                       backgroundColor: categoryColor
                     }}
                   >
@@ -277,28 +330,28 @@ export default function CategoriesPageComponent() {
 
           return (
             <div key={`featured-${category.name}`} style={{
-              marginBottom: theme.sizing?.spacing?.['3xl'] || '4rem'
+              marginBottom: sizing?.spacing?.['3xl'] || '4rem'
             }}>
               <div style={{
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                marginBottom: theme.sizing.spacing.xl || '2rem',
+                marginBottom: sizing?.spacing?.xl || '2rem',
                 flexWrap: 'wrap',
-                gap: theme.sizing.spacing.md
+                gap: sizing?.spacing?.md || '0.75rem'
               }}>
                 <div>
                   <h2 style={{
-                    fontSize: theme.sizing.textSizes['2xl'],
-                    fontWeight: theme.sizing.fontWeights.bold,
-                    color: theme.typography.color || '#333',
-                    marginBottom: theme.sizing.spacing.xs || '0.5rem'
+                    fontSize: sizing?.textSizes?.['2xl'] || sizing?.sizes?.subtitle || '1.5rem',
+                    fontWeight: sizing?.fontWeights?.bold || typography?.weights?.bold || 'bold',
+                    color: typography?.color || '#333',
+                    marginBottom: sizing?.spacing?.xs || '0.5rem'
                   }}>
                     Featured in {category.name}
                   </h2>
                   <p style={{
-                    color: theme.categoryCard.descriptionColor || '#666',
-                    fontSize: theme.sizing.textSizes.base,
+                    color: categoryCard?.descriptionColor || '#666',
+                    fontSize: sizing?.textSizes?.base || sizing?.sizes?.body || '1rem',
                     margin: 0
                   }}>
                     Popular products from this category
@@ -315,7 +368,7 @@ export default function CategoriesPageComponent() {
               <div style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-                gap: theme.sizing.spacing.xl || '2rem'
+                gap: sizing?.spacing?.xl || '2rem'
               }}>
                 {productsLoading ? (
                   Array.from({ length: 3 }).map((_, index) => (
@@ -333,34 +386,34 @@ export default function CategoriesPageComponent() {
 
         {/* Call to Action */}
         <div style={{
-          backgroundColor: theme.card.backgroundColor || 'white',
-          borderRadius: theme.card.borderRadius || '16px',
-          padding: theme.card.padding || '3rem 2rem',
+          backgroundColor: cardStyles?.background || cardStyles?.backgroundColor || 'white',
+          borderRadius: cardStyles?.borderRadius || '16px',
+          padding: cardStyles?.padding || '3rem 2rem',
           textAlign: 'center',
-          boxShadow: theme.card.boxShadow || '0 4px 20px rgba(0, 0, 0, 0.08)',
-          border: theme.card.border || '1px solid #f0f0f0'
+          boxShadow: cardStyles?.shadow || cardStyles?.boxShadow || '0 4px 20px rgba(0, 0, 0, 0.08)',
+          border: cardStyles?.border || '1px solid #f0f0f0'
         }}>
           <h2 style={{
-            fontSize: theme.sizing?.textSizes?.['2xl'] || '2rem',
-            fontWeight: theme.sizing?.fontWeights?.bold || 'bold',
-            marginBottom: theme.sizing?.spacing?.lg || '1rem',
-            color: theme.typography?.color || '#333'
+            fontSize: sizing?.textSizes?.['2xl'] || sizing?.sizes?.subtitle || '2rem',
+            fontWeight: sizing?.fontWeights?.bold || typography?.weights?.bold || 'bold',
+            marginBottom: sizing?.spacing?.lg || '1rem',
+            color: typography?.color || '#333'
           }}>
             Can't Find What You're Looking For?
           </h2>
           <p style={{
-            color: theme.categoryCard?.descriptionColor || '#666',
-            marginBottom: theme.sizing?.spacing?.xl || '2rem',
-            fontSize: theme.sizing?.textSizes?.lg || '1.125rem',
+            color: categoryCard?.descriptionColor || '#666',
+            marginBottom: sizing?.spacing?.xl || '2rem',
+            fontSize: sizing?.textSizes?.lg || sizing?.sizes?.body || '1.125rem',
             maxWidth: '600px',
-            margin: `0 auto ${theme.sizing?.spacing?.xl || '2rem'}`,
-            lineHeight: theme.typography?.lineHeight || '1.6'
+            margin: `0 auto ${sizing?.spacing?.xl || '2rem'}`,
+            lineHeight: typography?.lineHeight || '1.6'
           }}>
             Browse our complete product catalog or use our search feature to find specific items.
           </p>
           <div style={{
             display: 'flex',
-            gap: theme.sizing.spacing.lg || '1rem',
+            gap: sizing?.spacing?.lg || '1rem',
             justifyContent: 'center',
             flexWrap: 'wrap'
           }}>

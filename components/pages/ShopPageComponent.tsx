@@ -155,34 +155,34 @@ export default function ShopPageComponent() {
 
   return (
     <div style={{
-      padding: theme.pageSection.padding,
-      backgroundColor: theme.pageSection.backgroundColor,
-      background: theme.pageSection.background,
+      padding: (theme as any).pageSection.padding,
+      backgroundColor: (theme as any).pageSection.backgroundColor,
+      background: (theme as any).pageSection.background,
       minHeight: '100vh'
     }}>
       <div style={{
-        maxWidth: theme.container.maxWidth,
-        margin: theme.container.margin
+        maxWidth: (theme as any).container.maxWidth,
+        margin: (theme as any).container.margin
       }}>
         {/* Page Header */}
         <div style={{
           textAlign: 'center',
-          marginBottom: theme.sizing.spacing['3xl']
+          marginBottom: (theme as any).sizing.spacing['3xl']
         }}>
           <h1 style={{
-            fontSize: theme.sizing.textSizes['4xl'],
-            fontWeight: theme.sizing.fontWeights.bold,
-            marginBottom: theme.sizing.spacing.md,
-            color: theme.typography.color
+            fontSize: (theme as any).sizing.textSizes['4xl'],
+            fontWeight: (theme as any).sizing.fontWeights.bold,
+            marginBottom: (theme as any).sizing.spacing.md,
+            color: (theme as any).typography.color
           }}>
             Shop All Products
           </h1>
           <p style={{
-            fontSize: theme.sizing.textSizes.lg,
-            color: theme.categoryCard.descriptionColor,
+            fontSize: (theme as any).sizing.textSizes.lg,
+            color: (theme as any).categoryCard.descriptionColor,
             maxWidth: '600px',
             margin: '0 auto',
-            lineHeight: theme.typography.lineHeight
+            lineHeight: (theme as any).typography.lineHeight
           }}>
             Discover our complete collection of quality products across all categories.
           </p>
@@ -190,16 +190,16 @@ export default function ShopPageComponent() {
         
         {/* Filters and Search */}
         <div style={{
-          backgroundColor: theme.card.backgroundColor,
-          padding: theme.card.padding,
-          borderRadius: theme.card.borderRadius,
-          boxShadow: theme.card.boxShadow,
-          border: theme.card.border,
-          marginBottom: theme.sizing.spacing['3xl']
+          backgroundColor: (theme as any).card.backgroundColor,
+          padding: (theme as any).card.padding,
+          borderRadius: (theme as any).card.borderRadius,
+          boxShadow: (theme as any).card.boxShadow,
+          border: (theme as any).card.border,
+          marginBottom: (theme as any).sizing.spacing['3xl']
         }}>
           {/* Search Bar */}
           <div style={{
-            marginBottom: theme.sizing.spacing.xl
+            marginBottom: (theme as any).sizing.spacing.xl
           }}>
             <input
               type="text"
@@ -207,7 +207,7 @@ export default function ShopPageComponent() {
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
               style={{
-                ...theme.input,
+                ...(theme as any).input,
                 width: '100%',
                 maxWidth: '400px',
                 margin: '0 auto',
@@ -219,7 +219,7 @@ export default function ShopPageComponent() {
           <div style={{
             display: 'flex',
             flexWrap: 'wrap',
-            gap: theme.sizing.spacing.xl,
+            gap: (theme as any).sizing.spacing.xl,
             alignItems: 'center',
             justifyContent: 'space-between'
           }}>
@@ -227,13 +227,13 @@ export default function ShopPageComponent() {
             <div style={{
               display: 'flex',
               flexWrap: 'wrap',
-              gap: theme.sizing.spacing.sm,
+              gap: (theme as any).sizing.spacing.sm,
               alignItems: 'center'
             }}>
               <span style={{
-                fontWeight: theme.sizing.fontWeights.semibold,
-                color: theme.typography.color,
-                marginRight: theme.sizing.spacing.sm
+                fontWeight: (theme as any).sizing.fontWeights.semibold,
+                color: (theme as any).typography.color,
+                marginRight: (theme as any).sizing.spacing.sm
               }}>
                 Categories:
               </span>
@@ -242,14 +242,14 @@ export default function ShopPageComponent() {
                   key={category}
                   onClick={() => handleCategoryFilter(category)}
                   style={{
-                    padding: theme.button.padding,
-                    borderRadius: theme.button.borderRadius,
-                    border: selectedCategory === category ? `2px solid ${theme.button.backgroundColor}` : `2px solid ${theme.card.border}`,
-                    backgroundColor: selectedCategory === category ? theme.button.backgroundColor : theme.card.backgroundColor,
-                    color: selectedCategory === category ? theme.button.color : theme.typography.color,
+                    padding: (theme as any).button.padding,
+                    borderRadius: (theme as any).button.borderRadius,
+                    border: selectedCategory === category ? `2px solid ${(theme as any).button.backgroundColor}` : `2px solid ${(theme as any).card.border}`,
+                    backgroundColor: selectedCategory === category ? (theme as any).button.backgroundColor : (theme as any).card.backgroundColor,
+                    color: selectedCategory === category ? (theme as any).button.color : (theme as any).typography.color,
                     cursor: 'pointer',
-                    fontSize: theme.sizing.textSizes.sm,
-                    fontWeight: theme.sizing.fontWeights.medium,
+                    fontSize: (theme as any).sizing.textSizes.sm,
+                    fontWeight: (theme as any).sizing.fontWeights.medium,
                     transition: 'all 0.3s ease'
                   }}
                 >
@@ -262,11 +262,11 @@ export default function ShopPageComponent() {
             <div style={{
               display: 'flex',
               alignItems: 'center',
-              gap: theme.sizing.spacing.sm
+              gap: (theme as any).sizing.spacing.sm
             }}>
               <span style={{
-                fontWeight: theme.sizing.fontWeights.semibold,
-                color: theme.typography.color
+                fontWeight: (theme as any).sizing.fontWeights.semibold,
+                color: (theme as any).typography.color
               }}>
                 Sort by:
               </span>
@@ -275,7 +275,7 @@ export default function ShopPageComponent() {
                 onChange={(e) => handleSort(e.target.value)}
                 aria-label="Sort products by"
                 style={{
-                  ...theme.input,
+                  ...(theme as any).input,
                   width: 'auto',
                   minWidth: '150px'
                 }}
@@ -290,12 +290,12 @@ export default function ShopPageComponent() {
         
         {/* Products Count */}
         <div style={{
-          marginBottom: theme.sizing.spacing.xl,
+          marginBottom: (theme as any).sizing.spacing.xl,
           textAlign: 'center'
         }}>
           <p style={{
-            color: theme.categoryCard.descriptionColor,
-            fontSize: theme.sizing.textSizes.base
+            color: (theme as any).categoryCard.descriptionColor,
+            fontSize: (theme as any).sizing.textSizes.base
           }}>
             Showing {filteredProducts.length} product{filteredProducts.length !== 1 ? 's' : ''}
             {selectedCategory !== 'All' && ` in ${selectedCategory}`}
@@ -308,8 +308,8 @@ export default function ShopPageComponent() {
           <div style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-            gap: theme.sizing.spacing.xl,
-            marginBottom: theme.sizing.spacing['3xl']
+            gap: (theme as any).sizing.spacing.xl,
+            marginBottom: (theme as any).sizing.spacing['3xl']
           }}>
             {Array.from({ length: 6 }).map((_, index) => (
               <ProductCardSkeleton key={index} />
@@ -319,8 +319,8 @@ export default function ShopPageComponent() {
           <div style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-            gap: theme.sizing.spacing.xl,
-            marginBottom: theme.sizing.spacing['3xl']
+            gap: (theme as any).sizing.spacing.xl,
+            marginBottom: (theme as any).sizing.spacing['3xl']
           }}>
             {filteredProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
@@ -329,29 +329,29 @@ export default function ShopPageComponent() {
         ) : (
           <div style={{
             textAlign: 'center',
-            padding: theme.card.padding,
-            backgroundColor: theme.card.backgroundColor,
-            borderRadius: theme.card.borderRadius,
-            boxShadow: theme.card.boxShadow,
-            border: theme.card.border
+            padding: (theme as any).card.padding,
+            backgroundColor: (theme as any).card.backgroundColor,
+            borderRadius: (theme as any).card.borderRadius,
+            boxShadow: (theme as any).card.boxShadow,
+            border: (theme as any).card.border
           }}>
             <div style={{
-              fontSize: theme.sizing.textSizes['3xl'],
-              marginBottom: theme.sizing.spacing.md
+              fontSize: (theme as any).sizing.textSizes['3xl'],
+              marginBottom: (theme as any).sizing.spacing.md
             }}>
               🔍
             </div>
             <h3 style={{
-              fontSize: theme.sizing.textSizes.xl,
-              fontWeight: theme.sizing.fontWeights.semibold,
-              marginBottom: theme.sizing.spacing.md,
-              color: theme.typography.color
+              fontSize: (theme as any).sizing.textSizes.xl,
+              fontWeight: (theme as any).sizing.fontWeights.semibold,
+              marginBottom: (theme as any).sizing.spacing.md,
+              color: (theme as any).typography.color
             }}>
               No products found
             </h3>
             <p style={{
-              color: theme.categoryCard.descriptionColor,
-              marginBottom: theme.sizing.spacing.xl
+              color: (theme as any).categoryCard.descriptionColor,
+              marginBottom: (theme as any).sizing.spacing.xl
             }}>
               Try adjusting your search or filter criteria.
             </p>
@@ -371,7 +371,7 @@ export default function ShopPageComponent() {
         {/* Back to Top */}
         <div style={{
           textAlign: 'center',
-          marginTop: theme.sizing.spacing['3xl']
+          marginTop: (theme as any).sizing.spacing['3xl']
         }}>
           <Button
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}

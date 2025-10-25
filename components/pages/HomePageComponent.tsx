@@ -19,6 +19,79 @@ export default function HomePageComponent() {
   const [dataLoading, setDataLoading] = useState(true);
   const [dataError, setDataError] = useState<string | null>(null);
 
+  // Helper functions to get styles from different theme structures
+  const getHero = () => {
+    return (theme as any)?.hero || defaultTheme.hero;
+  };
+
+  const getContainer = () => {
+    if (theme && 'layout' in theme) {
+      return theme.layout.container;
+    }
+    return (theme as any)?.container || defaultTheme.container;
+  };
+
+  const getSizing = () => {
+    if (theme && 'sizing' in theme) {
+      return theme.sizing;
+    }
+    return (theme as any)?.sizing || defaultTheme.sizing;
+  };
+
+  const getTypography = () => {
+    if (theme && 'visuals' in theme && 'typography' in theme.visuals) {
+      return theme.visuals.typography;
+    }
+    return (theme as any)?.typography || defaultTheme.typography;
+  };
+
+  const getCardStyles = () => {
+    if (theme && 'components' in theme) {
+      return theme.components.card;
+    }
+    return (theme as any)?.card || defaultTheme.card;
+  };
+
+  const getCategoryCard = () => {
+    return (theme as any)?.categoryCard || defaultTheme.categoryCard;
+  };
+
+  const getButton = () => {
+    if (theme && 'components' in theme) {
+      return theme.components.button;
+    }
+    return (theme as any)?.button || defaultTheme.button;
+  };
+
+  const getPageSection = () => {
+    return (theme as any)?.pageSection || defaultTheme.pageSection;
+  };
+
+  const getProductGrid = () => {
+    return (theme as any)?.productGrid || defaultTheme.productGrid;
+  };
+
+  const getContent = () => {
+    return (theme as any)?.content || defaultTheme.content;
+  };
+
+  const getFeature = () => {
+    return (theme as any)?.feature || defaultTheme.feature;
+  };
+
+  // Get all style objects using helper functions
+  const hero = theme ? getHero() : defaultTheme.hero;
+  const container = theme ? getContainer() : defaultTheme.container;
+  const sizing = theme ? getSizing() : defaultTheme.sizing;
+  const typography = theme ? getTypography() : defaultTheme.typography;
+  const cardStyles = theme ? getCardStyles() : defaultTheme.card;
+  const categoryCard = theme ? getCategoryCard() : defaultTheme.categoryCard;
+  const buttonStyles = theme ? getButton() : defaultTheme.button;
+  const pageSection = theme ? getPageSection() : defaultTheme.pageSection;
+  const productGrid = theme ? getProductGrid() : defaultTheme.productGrid;
+  const content = theme ? getContent() : defaultTheme.content;
+  const feature = theme ? getFeature() : defaultTheme.feature;
+
   useEffect(() => {
     const fetchData = async () => {
       if (!storeName) return;
@@ -169,15 +242,15 @@ export default function HomePageComponent() {
     <div>
       {/* Hero Section */}
       <section style={{
-        background: theme.hero.backgroundImage,
-        backgroundColor: theme.hero.backgroundColor,
-        minHeight: theme.sizing?.heights?.hero || defaultTheme.sizing.heights.hero,
+        background: hero.backgroundImage,
+        backgroundColor: hero.backgroundColor,
+        minHeight: sizing?.heights?.hero || defaultTheme.sizing.heights.hero,
         display: 'flex',
         alignItems: 'center',
         position: 'relative',
         overflow: 'hidden',
-        padding: theme.hero.padding,
-        color: theme.hero.color
+        padding: hero.padding,
+        color: hero.color
       }}>
         {/* Background Pattern */}
         <div style={{
@@ -191,27 +264,27 @@ export default function HomePageComponent() {
         }}></div>
         
         <div style={{
-          maxWidth: theme.container.maxWidth,
-          margin: theme.container.margin,
-          padding: theme.container.padding,
+          maxWidth: container.maxWidth,
+          margin: container.margin,
+          padding: container.padding,
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-          gap: theme.sizing.spacing['3xl'],
+          gap: sizing.spacing['3xl'],
           alignItems: 'center',
           position: 'relative' as const,
           zIndex: 1
         }} className="hero-grid">
           {/* Left Content */}
           <div style={{
-            color: theme.hero.color
+            color: hero.color
           }}>
             <div style={{
               display: 'inline-block',
               backgroundColor: 'rgba(255, 255, 255, 0.1)',
               padding: '0.5rem 1rem',
               borderRadius: '50px',
-              fontSize: theme.sizing.textSizes.sm,
-              fontWeight: theme.sizing.fontWeights.semibold,
+              fontSize: sizing.textSizes.sm,
+              fontWeight: sizing.fontWeights.semibold,
               marginBottom: '2rem',
               backdropFilter: 'blur(10px)'
             }}>
@@ -219,26 +292,26 @@ export default function HomePageComponent() {
             </div>
             
             <h1 style={{
-              fontSize: theme.sizing.textSizes.heroTitle,
-              fontWeight: theme.sizing.fontWeights.extrabold,
+              fontSize: sizing.textSizes.heroTitle,
+              fontWeight: sizing.fontWeights.extrabold,
               lineHeight: '1.1',
-              marginBottom: theme.sizing.spacing.lg,
+              marginBottom: sizing.spacing.lg,
               background: 'linear-gradient(45deg, #ffffff, #e0e7ff)',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
               backgroundClip: 'text'
             }}>
-              {theme.content.home.heroTitle}
+              {content.home.heroTitle}
             </h1>
             
             <p style={{
-              fontSize: theme.sizing.textSizes.heroSubtitle,
+              fontSize: sizing.textSizes.heroSubtitle,
               lineHeight: '1.7',
-              marginBottom: theme.sizing.spacing['2xl'],
+              marginBottom: sizing.spacing['2xl'],
               opacity: '0.9',
               maxWidth: '500px'
             }}>
-              {theme.content.home.heroDescription}
+              {content.home.heroDescription}
             </p>
             
             <div style={{
@@ -250,19 +323,19 @@ export default function HomePageComponent() {
               <Link href={`/${storeName}/preview/shop`}>
                  <div style={{
                    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.2)',
-                   borderRadius: theme.button.borderRadius,
+                   borderRadius: buttonStyles.borderRadius,
                    display: 'inline-block'
                  }}>
                    <Button variant="primary" size="large" styles={{
-                     ...theme.button,
+                     ...(theme as any).button,
                      backgroundColor: 'white',
                      color: '#667eea',
-                     border: theme.button.border,
-                     padding: theme.button.padding,
-                     fontSize: theme.button.fontSize,
-                     fontWeight: theme.button.fontWeight,
-                     borderRadius: theme.button.borderRadius,
-                     transition: theme.button.transition
+                     border: buttonStyles.border,
+                     padding: buttonStyles.padding,
+                     fontSize: buttonStyles.fontSize,
+                     fontWeight: buttonStyles.fontWeight,
+                     borderRadius: buttonStyles.borderRadius,
+                     transition: buttonStyles.transition
                    }}>
                      🛍️ Shop Now
                    </Button>
@@ -271,19 +344,19 @@ export default function HomePageComponent() {
               <Link href={`/${storeName}/preview/categories`}>
                  <div style={{
                    backdropFilter: 'blur(10px)',
-                   borderRadius: theme.button.borderRadius,
+                   borderRadius: buttonStyles.borderRadius,
                    display: 'inline-block'
                  }}>
                    <Button variant="outline" size="large" styles={{
-                     ...theme.button,
+                     ...(theme as any).button,
                      backgroundColor: 'rgba(255, 255, 255, 0.1)',
                      color: 'white',
                      border: `2px solid rgba(255, 255, 255, 0.3)`,
-                     padding: theme.button.padding,
-                     fontSize: theme.button.fontSize,
-                     fontWeight: theme.button.fontWeight,
-                     borderRadius: theme.button.borderRadius,
-                     transition: theme.button.transition
+                     padding: buttonStyles.padding,
+                     fontSize: buttonStyles.fontSize,
+                     fontWeight: buttonStyles.fontWeight,
+                     borderRadius: buttonStyles.borderRadius,
+                     transition: buttonStyles.transition
                    }}>
                      📂 Browse Categories
                    </Button>
@@ -299,47 +372,47 @@ export default function HomePageComponent() {
             }}>
               <div>
                 <div style={{
-                  fontSize: theme.sizing.textSizes['2xl'],
-                  fontWeight: theme.sizing.fontWeights.bold,
+                  fontSize: sizing.textSizes['2xl'],
+                  fontWeight: sizing.fontWeights.bold,
                   marginBottom: '0.25rem'
                 }}>
-                  {theme.content.home.statsCustomers}
+                  {content.home.statsCustomers}
                 </div>
                 <div style={{
-                  fontSize: theme.sizing.textSizes.sm,
+                  fontSize: sizing.textSizes.sm,
                   opacity: '0.8'
                 }}>
-                  {theme.content.home.statsCustomersLabel}
+                  {content.home.statsCustomersLabel}
                 </div>
               </div>
               <div>
                 <div style={{
-                  fontSize: theme.sizing.textSizes['2xl'],
-                  fontWeight: theme.sizing.fontWeights.bold,
+                  fontSize: sizing.textSizes['2xl'],
+                  fontWeight: sizing.fontWeights.bold,
                   marginBottom: '0.25rem'
                 }}>
-                  {theme.content.home.statsProducts}
+                  {content.home.statsProducts}
                 </div>
                 <div style={{
-                  fontSize: theme.sizing.textSizes.sm,
+                  fontSize: sizing.textSizes.sm,
                   opacity: '0.8'
                 }}>
-                  {theme.content.home.statsProductsLabel}
+                  {content.home.statsProductsLabel}
                 </div>
               </div>
               <div>
                 <div style={{
-                  fontSize: theme.sizing.textSizes['2xl'],
-                  fontWeight: theme.sizing.fontWeights.bold,
+                  fontSize: sizing.textSizes['2xl'],
+                  fontWeight: sizing.fontWeights.bold,
                   marginBottom: '0.25rem'
                 }}>
-                  {theme.content.home.statsCountries}
+                  {content.home.statsCountries}
                 </div>
                 <div style={{
-                  fontSize: theme.sizing.textSizes.sm,
+                  fontSize: sizing.textSizes.sm,
                   opacity: '0.8'
                 }}>
-                  {theme.content.home.statsCountriesLabel}
+                  {content.home.statsCountriesLabel}
                 </div>
               </div>
             </div>
@@ -377,17 +450,17 @@ export default function HomePageComponent() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: theme.sizing.textSizes['4xl'],
+                fontSize: sizing.textSizes['4xl'],
                 color: 'white',
-                fontWeight: theme.sizing.fontWeights.bold,
+                fontWeight: sizing.fontWeights.bold,
                 textAlign: 'center',
                 lineHeight: '1.2'
               }}>
                 🛍️
                 <br />
                 <span style={{
-                  fontSize: theme.sizing.textSizes.xl,
-                  fontWeight: theme.sizing.fontWeights.semibold
+                  fontSize: sizing.textSizes.xl,
+                  fontWeight: sizing.fontWeights.semibold
                 }}>
                   Premium
                   <br />
@@ -407,7 +480,7 @@ export default function HomePageComponent() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: theme.sizing.textSizes['2xl'],
+                fontSize: sizing.textSizes['2xl'],
                 animation: 'float 3s ease-in-out infinite'
               }}>
                 ⭐
@@ -424,7 +497,7 @@ export default function HomePageComponent() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: theme.sizing.textSizes.xl,
+                fontSize: sizing.textSizes.xl,
                 animation: 'float 4s ease-in-out infinite reverse'
               }}>
                 💎
@@ -441,8 +514,8 @@ export default function HomePageComponent() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: theme.sizing.textSizes.sm,
-                fontWeight: theme.sizing.fontWeights.semibold,
+                fontSize: sizing.textSizes.sm,
+                fontWeight: sizing.fontWeights.semibold,
                 color: '#667eea',
                 boxShadow: '0 10px 25px rgba(0, 0, 0, 0.1)',
                 animation: 'float 5s ease-in-out infinite'
@@ -456,23 +529,23 @@ export default function HomePageComponent() {
 
       {/* Categories Section */}
       <section style={{
-        padding: theme.pageSection.padding,
-        background: theme.pageSection.background,
-        backgroundColor: theme.pageSection.backgroundColor
+        padding: pageSection.padding,
+        background: pageSection.background,
+        backgroundColor: pageSection.backgroundColor
       }}>
         <div style={{
-          maxWidth: theme.container.maxWidth,
-          margin: theme.container.margin
+          maxWidth: container.maxWidth,
+          margin: container.margin
         }}>
           <div style={{
             textAlign: 'center',
-            marginBottom: theme.sizing.spacing['3xl']
+            marginBottom: sizing.spacing['3xl']
           }}>
             <h2 style={{
-              fontSize: theme.sizing.textSizes['4xl'],
-              fontWeight: theme.sizing.fontWeights.extrabold,
-              marginBottom: theme.sizing.spacing.md,
-              background: theme.hero.backgroundImage,
+              fontSize: sizing.textSizes['4xl'],
+              fontWeight: sizing.fontWeights.extrabold,
+              marginBottom: sizing.spacing.md,
+              background: hero.backgroundImage,
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
               backgroundClip: 'text'
@@ -480,11 +553,11 @@ export default function HomePageComponent() {
               Shop by Category
             </h2>
             <p style={{
-              fontSize: theme.sizing.textSizes.xl,
-              color: theme.categoryCard.descriptionColor,
+              fontSize: sizing.textSizes.xl,
+              color: categoryCard.descriptionColor,
               maxWidth: '600px',
               margin: '0 auto',
-              lineHeight: theme.typography.lineHeight
+              lineHeight: typography.lineHeight
             }}>
               Discover our carefully curated collections designed to meet all your lifestyle needs
             </p>
@@ -516,14 +589,14 @@ export default function HomePageComponent() {
               return (
               <Link key={category.name} href={`/preview/shop?category=${category.name.toLowerCase()}`}>
                 <div style={{
-                  background: theme.categoryCard.backgroundColor,
-                  borderRadius: theme.categoryCard.borderRadius,
-                  padding: theme.categoryCard.padding,
+                  background: categoryCard.backgroundColor,
+                  borderRadius: categoryCard.borderRadius,
+                  padding: categoryCard.padding,
                   textAlign: 'center',
-                  boxShadow: theme.categoryCard.boxShadow,
+                  boxShadow: categoryCard.boxShadow,
                   transition: 'all 0.3s ease',
                   cursor: 'pointer',
-                  border: theme.categoryCard.border,
+                  border: categoryCard.border,
                   position: 'relative',
                   overflow: 'hidden'
                 }} className="category-card">
@@ -559,18 +632,18 @@ export default function HomePageComponent() {
                   
                   {/* Content */}
                   <h3 style={{
-                    fontSize: theme.sizing.textSizes.xl,
-                    fontWeight: theme.sizing.fontWeights.bold,
-                    marginBottom: theme.sizing.spacing.sm,
-                    color: theme.categoryCard.titleColor
+                    fontSize: sizing.textSizes.xl,
+                    fontWeight: sizing.fontWeights.bold,
+                    marginBottom: sizing.spacing.sm,
+                    color: categoryCard.titleColor
                   }}>
                     {category.name}
                   </h3>
                   
                   <p style={{
-                    color: theme.categoryCard.descriptionColor,
-                    marginBottom: theme.sizing.spacing.md,
-                    lineHeight: theme.typography.lineHeight
+                    color: categoryCard.descriptionColor,
+                    marginBottom: sizing.spacing.md,
+                    lineHeight: typography.lineHeight
                   }}>
                     {category.description}
                   </p>
@@ -581,8 +654,8 @@ export default function HomePageComponent() {
                     color: '#667eea',
                     padding: '0.5rem 1rem',
                     borderRadius: '50px',
-                    fontSize: theme.sizing.textSizes.sm,
-                    fontWeight: theme.sizing.fontWeights.semibold
+                    fontSize: sizing.textSizes.sm,
+                    fontWeight: sizing.fontWeights.semibold
                   }}>
                     Explore Now
                   </div>
@@ -599,17 +672,17 @@ export default function HomePageComponent() {
              <Link href={`/${storeName}/preview/categories`}>
                <div style={{
                  background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                 borderRadius: theme.button.borderRadius,
+                 borderRadius: buttonStyles.borderRadius,
                  display: 'inline-block'
                }}>
                  <Button variant="primary" size="large" styles={{
-                   ...theme.button,
+                   ...(theme as any).button,
                    backgroundColor: 'transparent',
-                   border: theme.button.border,
-                   padding: theme.button.padding,
-                   fontSize: theme.button.fontSize,
-                   fontWeight: theme.button.fontWeight,
-                   borderRadius: theme.button.borderRadius,
+                   border: buttonStyles.border,
+                   padding: buttonStyles.padding,
+                   fontSize: buttonStyles.fontSize,
+                   fontWeight: buttonStyles.fontWeight,
+                   borderRadius: buttonStyles.borderRadius,
                    color: 'white'
                  }}>
                    View All Categories
@@ -622,22 +695,22 @@ export default function HomePageComponent() {
 
       {/* Featured Products Section */}
       <section style={{
-        padding: theme.pageSection.padding,
-        backgroundColor: theme.pageSection.backgroundColor
+        padding: pageSection.padding,
+        backgroundColor: pageSection.backgroundColor
       }}>
         <div style={{
-          maxWidth: theme.container.maxWidth,
-          margin: theme.container.margin
+          maxWidth: container.maxWidth,
+          margin: container.margin
         }}>
           <div style={{
             textAlign: 'center',
-            marginBottom: theme.sizing.spacing['3xl']
+            marginBottom: sizing.spacing['3xl']
           }}>
             <h2 style={{
-              fontSize: theme.sizing.textSizes['4xl'],
-              fontWeight: theme.sizing.fontWeights.extrabold,
-              marginBottom: theme.sizing.spacing.md,
-              background: theme.hero.backgroundImage,
+              fontSize: sizing.textSizes['4xl'],
+              fontWeight: sizing.fontWeights.extrabold,
+              marginBottom: sizing.spacing.md,
+              background: hero.backgroundImage,
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
               backgroundClip: 'text'
@@ -645,11 +718,11 @@ export default function HomePageComponent() {
               Featured Products
             </h2>
             <p style={{
-              fontSize: theme.sizing.textSizes.xl,
-              color: theme.categoryCard.descriptionColor,
+              fontSize: sizing.textSizes.xl,
+              color: categoryCard.descriptionColor,
               maxWidth: '600px',
               margin: '0 auto',
-              lineHeight: theme.typography.lineHeight
+              lineHeight: typography.lineHeight
             }}>
               Handpicked items that represent the best of our collection
             </p>
@@ -678,17 +751,17 @@ export default function HomePageComponent() {
              <Link href={`/${storeName}/preview/shop`}>
                <div style={{
                  background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                 borderRadius: theme.button.borderRadius,
+                 borderRadius: buttonStyles.borderRadius,
                  display: 'inline-block'
                }}>
                  <Button variant="primary" size="large" styles={{
-                   ...theme.button,
+                   ...(theme as any).button,
                    backgroundColor: 'transparent',
-                   border: theme.button.border,
-                   padding: theme.button.padding,
-                   fontSize: theme.button.fontSize,
-                   fontWeight: theme.button.fontWeight,
-                   borderRadius: theme.button.borderRadius,
+                   border: buttonStyles.border,
+                   padding: buttonStyles.padding,
+                   fontSize: buttonStyles.fontSize,
+                   fontWeight: buttonStyles.fontWeight,
+                   borderRadius: buttonStyles.borderRadius,
                    color: 'white'
                  }}>
                    View All Products
@@ -701,7 +774,7 @@ export default function HomePageComponent() {
 
       {/* Features Section */}
       <section style={{
-        padding: theme.pageSection.padding,
+        padding: pageSection.padding,
         background: 'linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%)',
         position: 'relative',
         overflow: 'hidden'
@@ -717,19 +790,19 @@ export default function HomePageComponent() {
         }}></div>
         
         <div style={{
-          maxWidth: theme.container.maxWidth,
-          margin: theme.container.margin,
+          maxWidth: container.maxWidth,
+          margin: container.margin,
           position: 'relative',
           zIndex: 1
         }}>
           <div style={{
             textAlign: 'center',
-            marginBottom: theme.sizing.spacing['3xl']
+            marginBottom: sizing.spacing['3xl']
           }}>
             <h2 style={{
-              fontSize: theme.sizing.textSizes['4xl'],
-              fontWeight: theme.sizing.fontWeights.extrabold,
-              marginBottom: theme.sizing.spacing.md,
+              fontSize: sizing.textSizes['4xl'],
+              fontWeight: sizing.fontWeights.extrabold,
+              marginBottom: sizing.spacing.md,
               background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
@@ -738,11 +811,11 @@ export default function HomePageComponent() {
               Why Choose Us?
             </h2>
             <p style={{
-              fontSize: theme.sizing.textSizes.xl,
-              color: theme.feature.descriptionColor,
+              fontSize: sizing.textSizes.xl,
+              color: feature?.descriptionColor || '#666',
               maxWidth: '600px',
               margin: '0 auto',
-              lineHeight: theme.typography.lineHeight
+              lineHeight: typography.lineHeight
             }}>
               Experience the difference with our premium service and quality products
             </p>
@@ -791,12 +864,12 @@ export default function HomePageComponent() {
                   width: '80px',
                   height: '80px',
                   borderRadius: '50%',
-                  background: theme.feature.iconBackgroundColor,
-                  color: theme.feature.iconColor,
+                  background: (feature as any)?.iconBackgroundColor || '#667eea',
+                  color: (feature as any)?.iconColor || '#ffffff',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: theme.sizing.textSizes['2xl'],
+                  fontSize: sizing.textSizes['2xl'],
                   margin: '0 auto 1.5rem',
                   boxShadow: '0 8px 25px rgba(102, 126, 234, 0.3)'
                 }}>
@@ -805,17 +878,17 @@ export default function HomePageComponent() {
                 
                 {/* Content */}
                 <h3 style={{
-                  fontSize: theme.sizing.textSizes.xl,
-                  fontWeight: theme.sizing.fontWeights.bold,
-                  marginBottom: theme.sizing.spacing.sm,
-                  color: theme.feature.titleColor
+                  fontSize: sizing.textSizes.xl,
+                  fontWeight: sizing.fontWeights.bold,
+                  marginBottom: sizing.spacing.sm,
+                  color: (feature as any)?.titleColor || '#333'
                 }}>
                   {feature.title}
                 </h3>
                 
                 <p style={{
-                  color: theme.feature.descriptionColor,
-                  lineHeight: theme.typography.lineHeight
+                  color: (feature as any)?.descriptionColor || '#666',
+                  lineHeight: typography.lineHeight
                 }}>
                   {feature.description}
                 </p>
@@ -839,9 +912,9 @@ export default function HomePageComponent() {
 
       {/* Newsletter Section */}
       <section style={{
-        padding: theme.pageSection.padding,
-        background: theme.hero.backgroundImage,
-        color: theme.hero.color,
+        padding: pageSection.padding,
+        background: hero.backgroundImage,
+        color: hero.color,
         position: 'relative',
         overflow: 'hidden'
       }}>
@@ -856,28 +929,28 @@ export default function HomePageComponent() {
         }}></div>
         
         <div style={{
-          maxWidth: theme.container.maxWidth,
-          margin: theme.container.margin,
+          maxWidth: container.maxWidth,
+          margin: container.margin,
           textAlign: 'center',
           position: 'relative',
           zIndex: 1
         }}>
           <h2 style={{
-            fontSize: theme.sizing.textSizes['4xl'],
-            fontWeight: theme.sizing.fontWeights.extrabold,
-            marginBottom: theme.sizing.spacing.md,
-            color: theme.hero.color
+            fontSize: sizing.textSizes['4xl'],
+            fontWeight: sizing.fontWeights.extrabold,
+            marginBottom: sizing.spacing.md,
+            color: hero.color
           }}>
             Stay Updated
           </h2>
           
           <p style={{
-            fontSize: theme.sizing.textSizes.xl,
-            marginBottom: theme.sizing.spacing['2xl'],
+            fontSize: sizing.textSizes.xl,
+            marginBottom: sizing.spacing['2xl'],
             opacity: '0.9',
             maxWidth: '600px',
             margin: '0 auto 2rem',
-            color: theme.hero.color
+            color: hero.color
           }}>
             Subscribe to our newsletter and be the first to know about new products, exclusive offers, and style tips.
           </p>
@@ -896,35 +969,35 @@ export default function HomePageComponent() {
               style={{
                 flex: '1',
                 minWidth: '250px',
-                padding: theme.input.padding,
-                borderRadius: theme.input.borderRadius,
-                border: theme.input.border,
-                fontSize: theme.input.fontSize,
-                fontFamily: theme.input.fontFamily,
-                backgroundColor: theme.input.backgroundColor,
-                color: theme.input.color,
-                outline: theme.input.outline
+                padding: (theme as any).input.padding,
+                borderRadius: (theme as any).input.borderRadius,
+                border: (theme as any).input.border,
+                fontSize: (theme as any).input.fontSize,
+                fontFamily: (theme as any).input.fontFamily,
+                backgroundColor: (theme as any).input.backgroundColor,
+                color: (theme as any).input.color,
+                outline: (theme as any).input.outline
               }}
             />
             <Button variant="primary" size="large" styles={{
-              ...theme.button,
+              ...(theme as any).button,
               backgroundColor: 'white',
               color: '#667eea',
-              border: theme.button.border,
-              padding: theme.button.padding,
-              fontSize: theme.button.fontSize,
-              fontWeight: theme.button.fontWeight,
-              borderRadius: theme.button.borderRadius
+              border: buttonStyles.border,
+              padding: buttonStyles.padding,
+              fontSize: buttonStyles.fontSize,
+              fontWeight: buttonStyles.fontWeight,
+              borderRadius: buttonStyles.borderRadius
             }}>
               Subscribe
             </Button>
           </div>
           
           <p style={{
-            fontSize: theme.sizing.textSizes.sm,
+            fontSize: sizing.textSizes.sm,
             marginTop: '1rem',
             opacity: '0.8',
-            color: theme.hero.color
+            color: hero.color
           }}>
             We respect your privacy. Unsubscribe at any time.
           </p>

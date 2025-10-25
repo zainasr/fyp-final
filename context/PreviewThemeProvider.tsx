@@ -1,10 +1,11 @@
 "use client";
 
-import { useParams } from 'next/navigation';
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import type { Theme2 } from '../components/theme2/types/styles';
-import { defaultTheme } from '../config/defaultTheme';
-import type { ThemeConfig } from '../types/styles';
+import { useParams } from "next/navigation";
+import React, { createContext, useContext, useEffect, useState } from "react";
+import type { Theme2 } from "../components/theme2/types/styles";
+import type { Theme4 } from "../components/theme4/types/styles"; // ✅ Added
+import { defaultTheme } from "../config/defaultTheme";
+import type { ThemeConfig } from "../types/styles";
 
 type StoreMetadata = {
   id: number;
@@ -15,21 +16,31 @@ type StoreMetadata = {
 };
 
 type PreviewThemeContextValue = {
-  theme: ThemeConfig | Theme2;
+  theme: ThemeConfig | Theme2 | Theme4; // ✅ Added Theme4
   themeVersion: number;
   storeMetadata: StoreMetadata | null;
   loading: boolean;
   error: string | null;
 };
 
-const PreviewThemeContext = createContext<PreviewThemeContextValue | undefined>(undefined);
+const PreviewThemeContext = createContext<PreviewThemeContextValue | undefined>(
+  undefined
+);
 
-export function PreviewThemeProvider({ children }: { children: React.ReactNode }) {
+export function PreviewThemeProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const params = useParams();
   const storeName = params.storename as string;
-  const [theme, setTheme] = useState<ThemeConfig | Theme2>(defaultTheme);
+  const [theme, setTheme] = useState<ThemeConfig | Theme2 | Theme4>(
+    defaultTheme
+  );
   const [themeVersion, setThemeVersion] = useState<number>(1);
-  const [storeMetadata, setStoreMetadata] = useState<StoreMetadata | null>(null);
+  const [storeMetadata, setStoreMetadata] = useState<StoreMetadata | null>(
+    null
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,20 +54,19 @@ export function PreviewThemeProvider({ children }: { children: React.ReactNode }
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
-      if (event.origin !== window.location.origin) {
-        return;
-      }
-      if (event.data && event.data.type === 'THEME_UPDATE' && event.data.theme) {
-        console.log('Received theme update from editor:', event.data.theme);
+      if (event.origin !== window.location.origin) return;
+      if (
+        event.data &&
+        event.data.type === "THEME_UPDATE" &&
+        event.data.theme
+      ) {
+        console.log("Received theme update from editor:", event.data.theme);
         setTheme(event.data.theme);
       }
     };
 
-    window.addEventListener('message', handleMessage);
-
-    return () => {
-      window.removeEventListener('message', handleMessage);
-    };
+    window.addEventListener("message", handleMessage);
+    return () => window.removeEventListener("message", handleMessage);
   }, []);
 
   const fetchStoreTheme = async (name: string) => {
@@ -65,7 +75,6 @@ export function PreviewThemeProvider({ children }: { children: React.ReactNode }
       setError(null);
 
       const response = await fetch(`/api/stores/by-name/${name}`);
-
       if (response.ok) {
         const data = await response.json();
 
@@ -74,32 +83,52 @@ export function PreviewThemeProvider({ children }: { children: React.ReactNode }
           store_name: data.store.store_name,
           display_name: data.store.display_name,
           description: data.store.description,
-          is_active: data.store.is_active
+          is_active: data.store.is_active,
         });
 
-        // Set theme version from store data
-        const storeThemeVersion = data.store.theme_version || data.store.store_theme_version || 1;
+        const storeThemeVersion =
+          data.store.theme_version || data.store.store_theme_version || 1;
         setThemeVersion(storeThemeVersion);
 
         if (data.store.theme_data) {
           const themeData = JSON.parse(data.store.theme_data);
-          setTheme(themeData);
+
+          if (storeThemeVersion === 4) {
+            const { theme4Config } = await import(
+              "@/components/theme4/config/theme4Config"
+            );
+            setTheme(theme4Config);
+          } else {
+            setTheme(themeData);
+          }
         } else if (data.store.theme) {
-          // Theme is already parsed in the API response
-          setTheme(data.store.theme);
+          if (storeThemeVersion === 4) {
+            const { theme4Config } = await import(
+              "@/components/theme4/config/theme4Config"
+            );
+            setTheme(theme4Config);
+          } else {
+            setTheme(data.store.theme);
+          }
         } else {
-          // No theme found, use default
-          setTheme(defaultTheme);
+          if (storeThemeVersion === 4) {
+            const { theme4Config } = await import(
+              "@/components/theme4/config/theme4Config"
+            );
+            setTheme(theme4Config);
+          } else {
+            setTheme(defaultTheme);
+          }
         }
       } else if (response.status === 404) {
         setError(`Store "${name}" not found`);
       } else {
-        setError('Failed to load store theme');
+        setError("Failed to load store theme");
       }
     } catch (error) {
-      console.error('Error fetching store theme:', error);
-      setError('Network error while loading store theme');
-      setTheme(defaultTheme); // Fallback to default theme
+      console.error("Error fetching store theme:", error);
+      setError("Network error while loading store theme");
+      setTheme(defaultTheme);
     } finally {
       setLoading(false);
     }
@@ -110,7 +139,7 @@ export function PreviewThemeProvider({ children }: { children: React.ReactNode }
     themeVersion,
     storeMetadata,
     loading,
-    error
+    error,
   };
 
   return (
@@ -123,7 +152,9 @@ export function PreviewThemeProvider({ children }: { children: React.ReactNode }
 export function usePreviewTheme() {
   const ctx = useContext(PreviewThemeContext);
   if (!ctx) {
-    throw new Error('usePreviewTheme must be used within a PreviewThemeProvider');
+    throw new Error(
+      "usePreviewTheme must be used within a PreviewThemeProvider"
+    );
   }
   return ctx;
 }

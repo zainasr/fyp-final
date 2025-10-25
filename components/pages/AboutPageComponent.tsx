@@ -30,7 +30,8 @@ export default function AboutPageComponent() {
   // Set basePath based on whether we're on a subdomain or not
   const basePath = isSubdomain() ? '' : `/${storename}/preview`;
 
-  const teamMembers = theme.content?.about?.teamMembers || [
+  // Use optional chaining and type assertion to safely access teamMembers
+  const teamMembers = (theme.content?.about as any)?.teamMembers || [
     {
       name: "Sarah Johnson",
       role: "Founder & CEO",
@@ -59,65 +60,65 @@ export default function AboutPageComponent() {
 
   const values = [
     {
-      title: theme.content?.about?.missionTitle || 'Our Mission',
-      description: theme.content?.about?.missionText || 'To make online shopping accessible, enjoyable, and reliable for everyone.',
+      title: (theme.content?.about as any)?.missionTitle || 'Our Mission',
+      description: (theme.content?.about as any)?.missionText || 'To make online shopping accessible, enjoyable, and reliable for everyone.',
       icon: '🎯'
     },
     {
-      title: theme.content?.about?.visionTitle || 'Our Vision',
-      description: theme.content?.about?.visionText || 'To become the leading e-commerce platform that connects customers with the products they love.',
+      title: (theme.content?.about as any)?.visionTitle || 'Our Vision',
+      description: (theme.content?.about as any)?.visionText || 'To become the leading e-commerce platform that connects customers with the products they love.',
       icon: '🔮'
     },
     {
-      title: theme.content?.about?.valuesTitle || 'Our Values',
-      description: theme.content?.about?.valuesText || 'Quality, integrity, customer satisfaction, and innovation drive everything we do.',
+      title: (theme.content?.about as any)?.valuesTitle || 'Our Values',
+      description: (theme.content?.about as any)?.valuesText || 'Quality, integrity, customer satisfaction, and innovation drive everything we do.',
       icon: '⭐'
     }
   ];
 
   return (
     <div style={{
-      backgroundColor: theme.pageSection.backgroundColor
+      backgroundColor: (theme as any).pageSection?.backgroundColor || '#ffffff'
     }}>
       {/* Hero Section */}
       <section style={{
-        background: theme.hero.backgroundImage,
-        color: theme.hero.color,
-        padding: theme.hero.padding,
-        textAlign: theme.hero.textAlign
+        background: (theme as any).hero?.backgroundImage,
+        color: (theme as any).hero?.color,
+        padding: (theme as any).hero?.padding,
+        textAlign: (theme as any).hero?.textAlign
       }}>
         <div style={{
-          maxWidth: theme.container.maxWidth,
-          margin: theme.container.margin
+          maxWidth: (theme as any).container?.maxWidth,
+          margin: (theme as any).container?.margin
         }}>
           <h1 style={{
-            fontSize: theme.sizing.textSizes['4xl'],
-            fontWeight: theme.sizing.fontWeights.bold,
-            marginBottom: theme.sizing.spacing.lg,
-            lineHeight: theme.typography.lineHeight
+            fontSize: (theme as any).sizing?.textSizes?.['4xl'],
+            fontWeight: (theme as any).sizing?.fontWeights?.bold,
+            marginBottom: (theme as any).sizing?.spacing?.lg,
+            lineHeight: (theme as any).typography?.lineHeight
           }}>
-            {theme.content?.about?.heroTitle || 'About Us'}
+            {(theme.content?.about as any)?.heroTitle || 'About Us'}
           </h1>
           <p style={{
-            fontSize: theme.sizing.textSizes.xl,
-            lineHeight: '1.6',
-            opacity: '0.9',
-            maxWidth: '600px',
-            margin: '0 auto'
+            fontSize: (theme as any).sizing?.textSizes?.lg,
+            color: (theme as any).typography?.color,
+            marginBottom: (theme as any).sizing?.spacing?.xl,
+            maxWidth: '800px',
+            lineHeight: (theme as any).typography?.lineHeight
           }}>
-            {theme.content?.about?.heroSubtitle || 'We\'re passionate about bringing you the best products from around the world, with exceptional service and unbeatable prices.'}
+            {(theme.content?.about as any)?.heroSubtitle || 'Learn about our journey, mission, and the team behind our success'}
           </p>
         </div>
       </section>
 
       {/* Our Story Section */}
       <section style={{
-        padding: theme.pageSection.padding,
-        backgroundColor: 'white'
+        padding: (theme as any).pageSection?.padding,
+        backgroundColor: (theme as any).pageSection?.backgroundColor
       }}>
         <div style={{
-          maxWidth: theme.container.maxWidth,
-          margin: theme.container.margin
+          maxWidth: (theme as any).container?.maxWidth || '1200px',
+          margin: (theme as any).container?.margin || '0 auto'
         }}>
           <div style={{
             display: 'grid',
@@ -127,27 +128,27 @@ export default function AboutPageComponent() {
           }} className="story-grid">
             <div>
               <h2 style={{
-                fontSize: theme.sizing.textSizes['3xl'],
-                fontWeight: theme.sizing.fontWeights.bold,
-                marginBottom: '2rem',
+                fontSize: (theme as any).sizing?.textSizes?.['3xl'] || '2rem',
+                fontWeight: (theme as any).sizing?.fontWeights?.bold || 'bold',
+                marginBottom: '1.5rem',
                 color: '#333'
               }}>
-                {theme.content?.about?.storyTitle || 'Our Story'}
+                {(theme.content?.about as any)?.storyTitle || 'Our Story'}
               </h2>
               <div style={{
-                fontSize: theme.sizing.textSizes.lg,
+                fontSize: (theme as any).sizing?.textSizes?.lg || '1rem',
                 lineHeight: '1.8',
                 color: '#666',
                 marginBottom: '2rem'
               }}>
                 <p style={{ marginBottom: '1.5rem' }}>
-                  {theme.content?.about?.storyParagraph1 || 'Founded in 2020, our company began as a small startup with a big vision: to create the ultimate online shopping destination where quality meets convenience.'}
+                  {(theme.content?.about as any)?.storyParagraph1 || 'Founded in 2020, our company began as a small startup with a big vision: to create the ultimate online shopping destination where quality meets convenience.'}
                 </p>
                 <p style={{ marginBottom: '1.5rem' }}>
-                  {theme.content?.about?.storyParagraph2 || 'Our team of passionate entrepreneurs and tech enthusiasts worked tirelessly to curate the best products from around the world, ensuring that every item in our catalog meets our strict quality standards.'}
+                  {(theme.content?.about as any)?.storyParagraph2 || 'Our team of passionate entrepreneurs and tech enthusiasts worked tirelessly to curate the best products from around the world, ensuring that every item in our catalog meets our strict quality standards.'}
                 </p>
                 <p>
-                  {theme.content?.about?.storyParagraph3 || 'Today, we serve thousands of customers globally, and we\'re just getting started. Our commitment to excellence and customer satisfaction drives everything we do.'}
+                  {(theme.content?.about as any)?.storyParagraph3 || 'Today, we serve thousands of customers globally, and we\'re just getting started. Our commitment to excellence and customer satisfaction drives everything we do.'}
                 </p>
               </div>
               <Link href={`/${storename}/preview/shop`}>
@@ -157,30 +158,30 @@ export default function AboutPageComponent() {
               </Link>
             </div>
             <div style={{
-              backgroundColor: theme.pageSection.backgroundColor,
+              backgroundColor: (theme as any).pageSection?.backgroundColor || '#f8f9fa',
               borderRadius: '16px',
               padding: '3rem',
               textAlign: 'center'
             }}>
               <div style={{
-                fontSize: theme.sizing.textSizes['4xl'],
+                fontSize: (theme as any).sizing?.textSizes?.['4xl'] || '3rem',
                 marginBottom: '1rem'
               }}>
                 🏪
               </div>
               <h3 style={{
-                fontSize: theme.sizing.textSizes.xl,
-                fontWeight: theme.sizing.fontWeights.bold,
+                fontSize: (theme as any).sizing?.textSizes?.xl || '1.5rem',
+                fontWeight: (theme as any).sizing?.fontWeights?.bold || 'bold',
                 marginBottom: '1rem',
                 color: '#333'
               }}>
-                {theme.content?.home?.statsCustomers || '10,000+'} Happy Customers
+                {(theme.content?.home as any)?.statsCustomers || '10,000+'} Happy Customers
               </h3>
               <p style={{
                 color: '#666',
-                fontSize: theme.sizing.textSizes.lg
+                fontSize: (theme as any).sizing?.textSizes?.lg || '1rem'
               }}>
-                Join thousands of satisfied customers who trust {theme.brand?.logoText || 'our store'} for their shopping needs.
+                Join thousands of satisfied customers who trust {'our store'} for their shopping needs.
               </p>
             </div>
           </div>
@@ -189,67 +190,60 @@ export default function AboutPageComponent() {
 
       {/* Our Values Section */}
       <section style={{
-        padding: theme.pageSection.padding,
-        backgroundColor: '#f8f9fa'
+        padding: (theme as any).pageSection?.padding,
+        backgroundColor: (theme as any).card?.backgroundColor
       }}>
         <div style={{
-          maxWidth: theme.container.maxWidth,
-          margin: theme.container.margin
+          maxWidth: '1200px',
+          margin: '0 auto'
         }}>
           <div style={{
             textAlign: 'center',
-            marginBottom: theme.sizing.spacing['3xl']
+            marginBottom: (theme as any).sizing?.spacing?.['3xl']
           }}>
             <h2 style={{
-              fontSize: theme.sizing.textSizes['3xl'],
-              fontWeight: theme.sizing.fontWeights.bold,
-              marginBottom: theme.sizing.spacing.md,
-              color: theme.typography.color
+              fontSize: (theme as any).sizing?.textSizes?.['3xl'],
+              fontWeight: (theme as any).sizing?.fontWeights?.bold,
+              marginBottom: (theme as any).sizing?.spacing?.md,
+              color: (theme as any).typography?.color
             }}>
-              {theme.content?.about?.valuesTitle || 'Our Foundation'}
+              Our Values
             </h2>
-            <p style={{
-              fontSize: theme.sizing.textSizes.lg,
-              color: theme.categoryCard.descriptionColor,
-              maxWidth: '600px',
-              margin: '0 auto'
-            }}>
-              Our mission, vision, and values that guide everything we do and shape the way we serve our customers.
-            </p>
           </div>
 
           <div style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: theme.sizing.spacing['2xl']
+            gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+            gap: (theme as any).sizing?.spacing?.['2xl']
           }}>
             {values.map((value, index) => (
               <div key={index} style={{
-                backgroundColor: theme.card.backgroundColor,
-                borderRadius: theme.card.borderRadius,
-                padding: theme.card.padding,
+                backgroundColor: (theme as any).card?.backgroundColor,
+                borderRadius: (theme as any).card?.borderRadius,
+                padding: (theme as any).card?.padding,
                 textAlign: 'center',
-                boxShadow: theme.card.boxShadow,
-                border: theme.card.border,
-                transition: 'transform 0.3s ease, box-shadow 0.3s ease'
-              }} className="value-card">
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center'
+              }}>
                 <div style={{
-                  fontSize: theme.sizing.textSizes['3xl'],
-                  marginBottom: theme.sizing.spacing.md
+                  fontSize: '3rem',
+                  marginBottom: (theme as any).sizing?.spacing?.md
                 }}>
                   {value.icon}
                 </div>
                 <h3 style={{
-                  fontSize: theme.sizing.textSizes.xl,
-                  fontWeight: theme.sizing.fontWeights.bold,
-                  marginBottom: theme.sizing.spacing.md,
-                  color: theme.typography.color
+                  fontSize: (theme as any).sizing?.textSizes?.xl,
+                  fontWeight: (theme as any).sizing?.fontWeights?.bold,
+                  marginBottom: (theme as any).sizing?.spacing?.md,
+                  color: (theme as any).typography?.color
                 }}>
                   {value.title}
                 </h3>
                 <p style={{
-                  color: theme.categoryCard.descriptionColor,
-                  lineHeight: theme.typography.lineHeight
+                  color: (theme as any).categoryCard?.descriptionColor,
+                  lineHeight: (theme as any).typography?.lineHeight
                 }}>
                   {value.description}
                 </p>
@@ -261,8 +255,8 @@ export default function AboutPageComponent() {
 
       {/* Team Section */}
       <section style={{
-        padding: theme.pageSection.padding,
-        backgroundColor: theme.card.backgroundColor
+        padding: (theme as any).pageSection?.padding,
+        backgroundColor: (theme as any).card?.backgroundColor
       }}>
         <div style={{
           maxWidth: '1200px',
@@ -270,37 +264,37 @@ export default function AboutPageComponent() {
         }}>
           <div style={{
             textAlign: 'center',
-            marginBottom: theme.sizing.spacing['3xl']
+            marginBottom: (theme as any).sizing?.spacing?.['3xl']
           }}>
             <h2 style={{
-              fontSize: theme.sizing.textSizes['3xl'],
-              fontWeight: theme.sizing.fontWeights.bold,
-              marginBottom: theme.sizing.spacing.md,
-              color: theme.typography.color
+              fontSize: (theme as any).sizing?.textSizes?.['3xl'],
+              fontWeight: (theme as any).sizing?.fontWeights?.bold,
+              marginBottom: (theme as any).sizing?.spacing?.md,
+              color: (theme as any).typography?.color
             }}>
-              {theme.content?.about?.teamTitle || 'Meet Our Team'}
+              {(theme.content?.about as any)?.teamTitle || 'Meet Our Team'}
             </h2>
             <p style={{
-              fontSize: theme.sizing.textSizes.lg,
-              color: theme.categoryCard.descriptionColor,
+              fontSize: (theme as any).sizing?.textSizes?.lg,
+              color: (theme as any).categoryCard?.descriptionColor,
               maxWidth: '600px',
               margin: '0 auto',
-              lineHeight: theme.typography.lineHeight
+              lineHeight: (theme as any).typography?.lineHeight
             }}>
-              {theme.content?.about?.teamSubtitle || 'The passionate people behind our company who make it all possible'}
+              {(theme.content?.about as any)?.teamSubtitle || 'The passionate people behind our company who make it all possible'}
             </p>
           </div>
 
           <div style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-            gap: theme.sizing.spacing['2xl']
+            gap: (theme as any).sizing?.spacing?.['2xl']
           }}>
-            {teamMembers.map((member, index) => (
+            {teamMembers.map((member: any, index: number) => (
               <div key={index} style={{
-                backgroundColor: theme.pageSection.backgroundColor,
-                borderRadius: theme.card.borderRadius,
-                padding: theme.card.padding,
+                backgroundColor: (theme as any).pageSection?.backgroundColor,
+                borderRadius: (theme as any).card?.borderRadius,
+                padding: (theme as any).card?.padding,
                 textAlign: 'center',
                 transition: 'transform 0.3s ease'
               }} className="team-card">
@@ -309,8 +303,8 @@ export default function AboutPageComponent() {
                   height: '120px',
                   borderRadius: '50%',
                   overflow: 'hidden',
-                  margin: `0 auto ${theme.sizing.spacing.lg}`,
-                  border: `4px solid ${theme.categoryCard.titleColor}`
+                  margin: `0 auto ${(theme as any).sizing?.spacing?.lg}`,
+                  border: `4px solid ${(theme as any).categoryCard?.titleColor}`
                 }}>
                   <img
                     src={member.imageUrl}
@@ -323,24 +317,24 @@ export default function AboutPageComponent() {
                   />
                 </div>
                 <h3 style={{
-                  fontSize: theme.sizing.textSizes.xl,
-                  fontWeight: theme.sizing.fontWeights.bold,
-                  marginBottom: theme.sizing.spacing.xs,
-                  color: theme.typography.color
+                  fontSize: (theme as any).sizing?.textSizes?.xl,
+                  fontWeight: (theme as any).sizing?.fontWeights?.bold,
+                  marginBottom: (theme as any).sizing?.spacing?.xs,
+                  color: (theme as any).typography?.color
                 }}>
                   {member.name}
                 </h3>
                 <p style={{
-                  color: theme.categoryCard.titleColor,
-                  fontWeight: theme.sizing.fontWeights.semibold,
-                  marginBottom: theme.sizing.spacing.md
+                  color: (theme as any).categoryCard?.titleColor,
+                  fontWeight: (theme as any).sizing?.fontWeights?.semibold,
+                  marginBottom: (theme as any).sizing?.spacing?.md
                 }}>
                   {member.role}
                 </p>
                 <p style={{
-                  color: theme.categoryCard.descriptionColor,
-                  lineHeight: theme.typography.lineHeight,
-                  fontSize: theme.sizing.textSizes.sm
+                  color: (theme as any).categoryCard?.descriptionColor,
+                  lineHeight: (theme as any).typography?.lineHeight,
+                  fontSize: (theme as any).sizing?.textSizes?.sm
                 }}>
                   {member.description}
                 </p>
@@ -353,13 +347,13 @@ export default function AboutPageComponent() {
       {/* Stats Section */}
       <section style={{
         padding: '6rem 2rem',
-        background: theme.hero.backgroundImage,
-        backgroundColor: theme.hero.backgroundColor,
-        color: theme.hero.color
+        background: (theme as any).hero?.backgroundImage,
+        backgroundColor: (theme as any).hero?.backgroundColor,
+        color: (theme as any).hero?.color
       }}>
         <div style={{
-          maxWidth: '1200px',
-          margin: '0 auto'
+          maxWidth: (theme as any).container?.maxWidth || '1200px',
+          margin: (theme as any).container?.margin || '0 auto'
         }}>
           <div style={{
             display: 'grid',
@@ -369,62 +363,62 @@ export default function AboutPageComponent() {
           }}>
             <div>
               <div style={{
-                fontSize: theme.sizing.textSizes['3xl'],
-                fontWeight: theme.sizing.fontWeights.bold,
+                fontSize: (theme as any).sizing?.textSizes?.['3xl'],
+                fontWeight: (theme as any).sizing?.fontWeights?.bold,
                 marginBottom: '0.5rem'
               }}>
-                {theme.content?.home?.statsCustomers || '10K+'}
+                {(theme.content?.home as any)?.statsDelivered || '10,000+'}
               </div>
               <p style={{
-                fontSize: theme.sizing.textSizes.lg,
+                fontSize: (theme as any).sizing?.textSizes?.lg,
                 opacity: '0.9'
               }}>
-                {theme.content?.home?.statsCustomersLabel || 'Happy Customers'}
+                {(theme.content?.home as any)?.statsDeliveredLabel || 'Products Delivered'}
               </p>
             </div>
             <div>
               <div style={{
-                fontSize: theme.sizing.textSizes['3xl'],
-                fontWeight: theme.sizing.fontWeights.bold,
+                fontSize: (theme as any).sizing?.textSizes?.['3xl'],
+                fontWeight: (theme as any).sizing?.fontWeights?.bold,
                 marginBottom: '0.5rem'
               }}>
-                {theme.content?.home?.statsProducts || '500+'}
+                {(theme.content?.home as any)?.statsProducts || '500+'}
               </div>
               <p style={{
-                fontSize: theme.sizing.textSizes.lg,
+                fontSize: (theme as any).sizing?.textSizes?.lg,
                 opacity: '0.9'
               }}>
-                {theme.content?.home?.statsProductsLabel || 'Products'}
+                {(theme.content?.home as any)?.statsProductsLabel || 'Products'}
               </p>
             </div>
             <div>
               <div style={{
-                fontSize: theme.sizing.textSizes['3xl'],
-                fontWeight: theme.sizing.fontWeights.bold,
+                fontSize: (theme as any).sizing?.textSizes?.['3xl'],
+                fontWeight: (theme as any).sizing?.fontWeights?.bold,
                 marginBottom: '0.5rem'
               }}>
-                {theme.content?.home?.statsCountries || '50+'}
+                {(theme.content?.home as any)?.statsCountries || '50+'}
               </div>
               <p style={{
-                fontSize: theme.sizing.textSizes.lg,
+                fontSize: (theme as any).sizing?.textSizes?.lg,
                 opacity: '0.9'
               }}>
-                {theme.content?.home?.statsCountriesLabel || 'Countries Served'}
+                {(theme.content?.home as any)?.statsCountriesLabel || 'Countries Served'}
               </p>
             </div>
             <div>
               <div style={{
-                fontSize: theme.sizing.textSizes['3xl'],
-                fontWeight: theme.sizing.fontWeights.bold,
+                fontSize: (theme as any).sizing?.textSizes?.['3xl'],
+                fontWeight: (theme as any).sizing?.fontWeights?.bold,
                 marginBottom: '0.5rem'
               }}>
-                {theme.content?.home?.statsRating || '99%'}
+                {(theme.content?.home as any)?.statsRating || '99%'}
               </div>
               <p style={{
-                fontSize: theme.sizing.textSizes.lg,
+                fontSize: (theme as any).sizing?.textSizes?.lg,
                 opacity: '0.9'
               }}>
-                {theme.content?.home?.statsRatingLabel || 'Customer Satisfaction'}
+                {(theme.content?.home as any)?.statsRatingLabel || 'Customer Satisfaction'}
               </p>
             </div>
           </div>
@@ -442,20 +436,20 @@ export default function AboutPageComponent() {
           margin: '0 auto'
         }}>
           <h2 style={{
-            fontSize: theme.sizing.textSizes['3xl'],
-            fontWeight: theme.sizing.fontWeights.bold,
+            fontSize: (theme as any).sizing?.textSizes?.['3xl'] || '2rem',
+            fontWeight: (theme as any).sizing?.fontWeights?.bold || 'bold',
             marginBottom: '1.5rem',
             color: '#333'
           }}>
             Ready to Start Shopping?
           </h2>
           <p style={{
-            fontSize: theme.sizing.textSizes.lg,
+            fontSize: (theme as any).sizing?.textSizes?.lg || '1rem',
             color: '#666',
             marginBottom: '2rem',
             lineHeight: '1.6'
           }}>
-            Join thousands of satisfied customers and discover amazing products at {theme.brand?.logoText || 'our store'}.
+            Join thousands of satisfied customers and discover amazing products at {'our store'}.
             Your perfect shopping experience is just a click away!
           </p>
           <div style={{
