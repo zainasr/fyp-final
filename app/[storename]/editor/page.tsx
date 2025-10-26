@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { EditorThemeProvider, useEditorTheme } from '../../../context/EditorThemeProvider';
 import ThemeSidebar from '../../../components/ThemeSidebar';
 import Theme2Sidebar from '../../../components/Theme2Sidebar';
+import Theme4Sidebar from '../../../components/Theme4Sidebar';
 import AIChatSidebar from '../../../components/AIChatSidebar';
 import PageSelector from '../../../components/PageSelector';
 import PreviewFrame from '../../../components/PreviewFrame';
@@ -70,7 +71,7 @@ function EditorContent({ storeName }: { storeName: string }) {
                 color: '#1f2937',
                 margin: 0
               }}>
-                {themeVersion === 2 ? 'Theme 2 Editor' : 'Theme Editor'}
+                {themeVersion === 4 ? 'Theme 4 Editor' : themeVersion === 2 ? 'Theme 2 Editor' : 'Theme Editor'}
               </h1>
               <p style={{
                 fontSize: '12px',
@@ -112,9 +113,13 @@ function EditorContent({ storeName }: { storeName: string }) {
         {!sidebarCollapsed && (
           <div style={{
             flex: 1,
-            overflow: 'auto'
+            overflow: 'hidden',
+            display: 'flex',
+            flexDirection: 'column'
           }}>
-            {themeVersion === 2 ? (
+            {themeVersion === 4 ? (
+              <Theme4Sidebar selectedPage={selectedPage} />
+            ) : themeVersion === 2 ? (
               <Theme2Sidebar selectedPage={selectedPage} />
             ) : (
               <ThemeSidebar selectedPage={selectedPage} />
@@ -213,7 +218,7 @@ export default function EditorPage() {
   const storeName = params.storename as string;
   
   const [storeData, setStoreData] = useState<StoreData | null>(null);
-  const [initialTheme, setInitialTheme] = useState<ThemeConfig>(defaultTheme);
+  const [initialTheme, setInitialTheme] = useState<ThemeConfig | any>(defaultTheme);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -234,11 +239,55 @@ export default function EditorPage() {
           
           setStoreData(store);
           
-          // Set initial theme from store data or use default
-          if (store.theme) {
-            setInitialTheme({ ...defaultTheme, ...store.theme });
+          // Get theme version
+          const themeVersion = store.theme_version || store.store_theme_version || 1;
+          console.log('[Editor] Store theme version:', themeVersion);
+          
+          // Load theme based on version
+          if (themeVersion === 4) {
+            // For Theme4, try to parse theme_data or load default theme4Config
+            if (store.theme_data) {
+              try {
+                const theme4Data = JSON.parse(store.theme_data);
+                console.log('[Editor] Loaded Theme4 from theme_data');
+                setInitialTheme(theme4Data);
+              } catch (parseError) {
+                console.error('[Editor] Failed to parse Theme4 data:', parseError);
+                // Load default theme4Config
+                const { theme4Config } = await import('../../../components/theme4/config/theme4Config');
+                console.log('[Editor] Using default theme4Config');
+                setInitialTheme(theme4Config);
+              }
+            } else if (store.theme) {
+              console.log('[Editor] Using Theme4 from store.theme');
+              setInitialTheme(store.theme);
+            } else {
+              // Load default theme4Config
+              const { theme4Config } = await import('../../../components/theme4/config/theme4Config');
+              console.log('[Editor] No theme found, using default theme4Config');
+              setInitialTheme(theme4Config);
+            }
+          } else if (themeVersion === 2) {
+            // For Theme2
+            if (store.theme_data) {
+              try {
+                const theme2Data = JSON.parse(store.theme_data);
+                setInitialTheme(theme2Data);
+              } catch {
+                if (store.theme) {
+                  setInitialTheme(store.theme);
+                }
+              }
+            } else if (store.theme) {
+              setInitialTheme(store.theme);
+            }
           } else {
-            setInitialTheme(defaultTheme);
+            // For Theme1 (default)
+            if (store.theme) {
+              setInitialTheme({ ...defaultTheme, ...store.theme });
+            } else {
+              setInitialTheme(defaultTheme);
+            }
           }
         } else if (response.status === 404) {
           setError(`Store "${storeName}" not found`);

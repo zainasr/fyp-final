@@ -27,6 +27,37 @@ const PreviewThemeContext = createContext<PreviewThemeContextValue | undefined>(
   undefined
 );
 
+// Theme4 validation helper function
+function isTheme4Valid(theme: any): boolean {
+  return !!(
+    theme?.visuals?.colors?.background?.alt &&
+    theme?.visuals?.colors?.background?.main &&
+    theme?.visuals?.colors?.background?.dark &&
+    theme?.visuals?.colors?.brand?.primary &&
+    theme?.visuals?.colors?.brand?.secondary &&
+    theme?.visuals?.colors?.brand?.accent &&
+    theme?.visuals?.colors?.text?.primary &&
+    theme?.visuals?.colors?.text?.secondary &&
+    theme?.visuals?.colors?.text?.inverse &&
+    theme?.visuals?.typography?.fonts?.body &&
+    theme?.visuals?.typography?.fonts?.heading &&
+    theme?.visuals?.typography?.sizes &&
+    theme?.visuals?.typography?.weights &&
+    theme?.visuals?.effects?.transitions?.normal &&
+    theme?.visuals?.effects?.shadows &&
+    theme?.visuals?.effects?.radius &&
+    theme?.navbar?.height &&
+    theme?.navbar?.background &&
+    theme?.navbar?.links &&
+    theme?.navbar?.cart &&
+    theme?.navbar?.mobile &&
+    theme?.components &&
+    theme?.pages &&
+    theme?.content &&
+    theme?.layout
+  );
+}
+
 export function PreviewThemeProvider({
   children,
 }: {
@@ -90,32 +121,60 @@ export function PreviewThemeProvider({
           data.store.theme_version || data.store.store_theme_version || 1;
         setThemeVersion(storeThemeVersion);
 
-        if (data.store.theme_data) {
-          const themeData = JSON.parse(data.store.theme_data);
-
-          if (storeThemeVersion === 4) {
-            const { theme4Config } = await import(
-              "@/components/theme4/config/theme4Config"
-            );
-            setTheme(theme4Config);
+        // For Theme4, try to use database theme, but validate and fallback to default if needed
+        if (storeThemeVersion === 4) {
+          const { theme4Config } = await import(
+            "@/components/theme4/config/theme4Config"
+          );
+          
+          let themeToUse = theme4Config; // Default fallback
+          
+          // Try to load custom theme from database
+          if (data.store.theme_data) {
+            try {
+              const customTheme = JSON.parse(data.store.theme_data);
+              
+              // Validate the custom theme structure
+              if (isTheme4Valid(customTheme)) {
+                themeToUse = customTheme;
+                console.log("Using custom Theme4 from database");
+              } else {
+                console.warn("Custom Theme4 is invalid, using default theme4Config");
+              }
+            } catch (parseError) {
+              console.error("Failed to parse Theme4 data:", parseError);
+              console.warn("Using default theme4Config");
+            }
+          } else if (data.store.theme) {
+            // Try the theme field as well
+            try {
+              if (isTheme4Valid(data.store.theme)) {
+                themeToUse = data.store.theme;
+                console.log("Using custom Theme4 from store.theme");
+              } else {
+                console.warn("Store theme is invalid, using default theme4Config");
+              }
+            } catch {
+              console.warn("Using default theme4Config");
+            }
           } else {
-            setTheme(themeData);
+            console.log("No custom theme found, using default theme4Config");
           }
-        } else if (data.store.theme) {
-          if (storeThemeVersion === 4) {
-            const { theme4Config } = await import(
-              "@/components/theme4/config/theme4Config"
-            );
-            setTheme(theme4Config);
-          } else {
-            setTheme(data.store.theme);
+          
+          // Final validation before setting
+          if (!isTheme4Valid(themeToUse)) {
+            setError("Theme4 configuration is corrupted. Using default theme.");
+            themeToUse = theme4Config;
           }
+          
+          setTheme(themeToUse);
         } else {
-          if (storeThemeVersion === 4) {
-            const { theme4Config } = await import(
-              "@/components/theme4/config/theme4Config"
-            );
-            setTheme(theme4Config);
+          // For other theme versions, use database theme or defaults
+          if (data.store.theme_data) {
+            const themeData = JSON.parse(data.store.theme_data);
+            setTheme(themeData);
+          } else if (data.store.theme) {
+            setTheme(data.store.theme);
           } else {
             setTheme(defaultTheme);
           }

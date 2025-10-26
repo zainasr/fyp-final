@@ -21,6 +21,15 @@ export default function CategoriesPage() {
   const params = useParams();
   const storeName = params.storename as string;
 
+  // Validate Theme4 structure
+  const isValidTheme4 = !!(
+    theme?.pages?.categories &&
+    theme?.visuals?.colors &&
+    theme?.components &&
+    theme?.content?.categories &&
+    theme?.layout
+  );
+
   // States
   const [categories, setCategories] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);
@@ -101,6 +110,35 @@ export default function CategoriesPage() {
       <div>
         <FontLoader />
         <ErrorDisplay theme={theme} error={error || dataError || ""} />
+      </div>
+    );
+  }
+
+  // Validate theme structure
+  if (!isValidTheme4) {
+    return (
+      <div style={{
+        minHeight: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: "#f8f9fa",
+        fontFamily: "Inter, sans-serif"
+      }}>
+        <div style={{
+          textAlign: "center",
+          padding: "2rem",
+          backgroundColor: "white",
+          borderRadius: "12px",
+          boxShadow: "0 4px 20px rgba(0, 0, 0, 0.1)"
+        }}>
+          <h1 style={{ fontSize: "2rem", marginBottom: "1rem", color: "#dc3545" }}>
+            Invalid Theme Configuration
+          </h1>
+          <p style={{ color: "#666" }}>
+            The theme is missing required properties. Please regenerate the theme.
+          </p>
+        </div>
       </div>
     );
   }

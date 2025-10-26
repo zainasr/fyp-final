@@ -30,6 +30,15 @@ export default function CartPage() {
   const [checkingOut, setCheckingOut] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
+  // Validate Theme4 structure
+  const isValidTheme4 = !!(
+    theme?.pages?.cart &&
+    theme?.visuals?.colors &&
+    theme?.components &&
+    theme?.content?.cart &&
+    theme?.layout
+  );
+
   const totalPrice = getTotalPrice();
   const totalItems = getTotalItems();
   const freeShippingThreshold = 50;
@@ -54,6 +63,35 @@ export default function CartPage() {
       <div>
         <FontLoader />
         <ErrorDisplay theme={theme} error={error} />
+      </div>
+    );
+  }
+
+  // Validate theme structure
+  if (!isValidTheme4) {
+    return (
+      <div style={{
+        minHeight: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: "#f8f9fa",
+        fontFamily: "Inter, sans-serif"
+      }}>
+        <div style={{
+          textAlign: "center",
+          padding: "2rem",
+          backgroundColor: "white",
+          borderRadius: "12px",
+          boxShadow: "0 4px 20px rgba(0, 0, 0, 0.1)"
+        }}>
+          <h1 style={{ fontSize: "2rem", marginBottom: "1rem", color: "#dc3545" }}>
+            Invalid Theme Configuration
+          </h1>
+          <p style={{ color: "#666" }}>
+            The theme is missing required properties. Please regenerate the theme.
+          </p>
+        </div>
       </div>
     );
   }
