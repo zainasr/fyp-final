@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useReducer, ReactNode } from 'react';
+import React, { createContext, useContext, useReducer, useEffect, ReactNode } from 'react';
 import { Product, CartItem, CartContextType } from '../types/styles';
 
 // Cart actions
@@ -15,10 +15,26 @@ interface CartState {
   items: CartItem[];
 }
 
-// Initial state
-const initialState: CartState = {
-  items: []
+// Get initial state from localStorage or use empty array
+const getInitialState = (): CartState => {
+  if (typeof window === 'undefined') {
+    return { items: [] };
+  }
+  
+  try {
+    const savedCart = localStorage.getItem('cart');
+    if (savedCart) {
+      const parsedCart = JSON.parse(savedCart);
+      return { items: parsedCart.items || [] };
+    }
+  } catch (error) {
+    console.error('Error loading cart from localStorage:', error);
+  }
+  
+  return { items: [] };
 };
+
+const initialState: CartState = getInitialState();
 
 // Cart reducer
 function cartReducer(state: CartState, action: CartAction): CartState {
@@ -95,6 +111,17 @@ interface CartProviderProps {
 export function CartProvider({ children }: CartProviderProps) {
   const [state, dispatch] = useReducer(cartReducer, initialState);
   
+  // Save cart to localStorage whenever state changes
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('cart', JSON.stringify(state));
+      } catch (error) {
+        console.error('Error saving cart to localStorage:', error);
+      }
+    }
+  }, [state]);
+  
   const addToCart = (product: Product) => {
     dispatch({ type: 'ADD_TO_CART', payload: product });
   };
@@ -109,6 +136,10 @@ export function CartProvider({ children }: CartProviderProps) {
   
   const clearCart = () => {
     dispatch({ type: 'CLEAR_CART' });
+    // Also clear localStorage
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('cart');
+    }
   };
   
   const getTotalPrice = () => {
