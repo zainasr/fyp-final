@@ -427,9 +427,20 @@ export const theme2Config: Theme2 = {
           name: "Sarah Johnson",
           role: "Founder & CEO",
           description: "Passionate about bringing quality products...",
-          imageUrl: "/team/sarah.jpg"
+          imageUrl: "https://images.unsplash.com/photo-1517048676732-d65bc937f952?q=80&w=2670&auto=format&fit=crop"
         },
-        // ... more team members
+        {
+          name: "John Doe",
+          role: "Co-Founder & CTO",
+          description: "Passionate about bringing quality products...",
+          imageUrl: "https://images.unsplash.com/photo-1517048676732-d65bc937f952?q=80&w=2670&auto=format&fit=crop"
+        },
+        {
+          name: "Jane Doe",
+          role: "Co-Founder & CMO",
+          description: "Passionate about bringing quality products...",
+          imageUrl: "https://images.unsplash.com/photo-1517048676732-d65bc937f952?q=80&w=2670&auto=format&fit=crop"
+        }
       ]
     },
     shop: {

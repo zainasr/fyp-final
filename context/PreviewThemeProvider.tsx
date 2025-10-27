@@ -16,7 +16,7 @@ type StoreMetadata = {
 };
 
 type PreviewThemeContextValue = {
-  theme: ThemeConfig | Theme2 | Theme4; // ✅ Added Theme4
+  theme: ThemeConfig | Theme2 | Theme4; 
   themeVersion: number;
   storeMetadata: StoreMetadata | null;
   loading: boolean;
