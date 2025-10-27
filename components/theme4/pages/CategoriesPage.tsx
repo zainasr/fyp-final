@@ -157,7 +157,6 @@ export default function CategoriesPage() {
       >
         <Topbar theme={theme} storeName={storeName} />
 
-        {/* Simple Header */}
         <div
           style={{
             padding: theme.pages.categories.header.padding,

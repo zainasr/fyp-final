@@ -1,16 +1,10 @@
 // theme2-modern/pages/HomePage.tsx
 'use client';
-
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { usePreviewTheme } from '@/context/PreviewThemeProvider';
 import { Theme2 } from '../types/styles';
-
-// Section imports
 import HeroSection from '../sections/home/HeroSection';
-
-
-// Shared components
 import LoadingSpinner from '../sections/shared/LoadingSpinner';
 import ErrorDisplay from '../sections/shared/ErrorDisplay';
 import CategoryShowcaseSection from '../sections/home/CategoryShowcaseSection';

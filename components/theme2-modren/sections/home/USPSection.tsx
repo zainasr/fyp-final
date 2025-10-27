@@ -99,7 +99,7 @@ export default function USPSection({ theme }: USPSectionProps) {
                 {item.title}
               </h3>
 
-              {/* Description */}
+              
               <p style={{
                 fontSize: theme.visuals.typography.sizes.body,
                 lineHeight: '1.7',
